@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-mxQoORIIISksGxIWK6Wj9UXyaBw47Y7858g752pVUeE=' 'sha256-Fmp6DsAUXZES9ew/Q/zT9jEFlPS+XzFBThj3qkySQvY=' 'sha256-UNz7AdH3OvrOwB07hBqvSxKl/N6MhHVRfnq0nbS0FrA='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Check a simple product CSV against supplier data in your browser. Compare prices, part numbers and capacity, with a downloadable review report.">
+<title>Catalog Match · Product CSV review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#152e2b;font:15px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;--ink:#132e2a;--brand:#126451;--muted:#52675f;--line:#d9e2dc}
+main,nav{max-width:1160px;width:93%;margin:auto}main{padding:32px 0}
+nav,.brand,.bar,.tools,.stats,.title,.actions,.rowbtn,.choices{display:flex;align-items:center;gap:12px}
+nav,.title,.bar{justify-content:space-between;flex-wrap:wrap}header{background:#fff;border-bottom:1px solid var(--line)}
+nav{padding:13px 0}.brand{font-weight:730;font-size:18px;letter-spacing:-.45px}.mark{width:32px;height:32px}.tools,.choices,.actions,.rowbtn{flex-wrap:wrap}
+button,input,select{font:inherit;color:inherit}button,select,.pick{appearance:none;border:1px solid #c6d4ce;background:#fff;border-radius:8px;padding:9px 14px;cursor:pointer;min-height:40px;font-size:14px;font-weight:600;line-height:1.35}
+button:not(:disabled):hover,.pick:hover{background:#edf5ef;border-color:#588777}button:disabled{cursor:default;opacity:.46}button.primary{color:#fff;background:#135d4b;border-color:#135d4b}button.primary:not(:disabled):hover{background:#0d4235}
+button:focus-visible,input:focus-visible,summary:focus-visible,.pick:focus-within,a:focus-visible{outline:3px solid #dc984e;outline-offset:3px}
+h1{font-size:clamp(29px,3.6vw,43px);line-height:1.14;margin:7px 0 10px;letter-spacing:-1.3px}
+h2{font-size:20px;line-height:1.3;margin:2px 0;letter-spacing:-.35px}p{margin:5px 0}
+.sub,.hint,footer,.meta{color:var(--muted)}.hint,.meta,footer{font-size:13px}.sub{font-size:16px;max-width:760px}
+small,.meta,th{font-size:12px;font-weight:640;line-height:1.38}.stamp{font:600 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:1px;text-transform:uppercase;color:#46645a}
+.tag{background:#eaf3ee;border:1px solid #cbdfd4;border-radius:30px;color:#185849;font-size:12px;padding:5px 10px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.tag:before{content:"";width:7px;height:7px;background:#267364;border-radius:50%}
+.box{border:1px solid var(--line);background:white;border-radius:15px;margin:19px 0;padding:19px}
+.inputs{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:stretch}
+.pick{border:1px dashed #9cb7ae;display:flex;align-items:center;gap:11px;padding:14px;min-width:0}
+.pick span.mainlabel{min-width:0;flex:1}.pick b{display:block;font-weight:640}.pick em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}
+.pick i{padding:4px 8px;background:#ecf2ef;color:var(--brand);font-style:normal;font-size:12px;font-weight:700;border-radius:6px}
+.pick input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.links{margin-top:14px;gap:7px 18px;display:flex;align-items:center;flex-wrap:wrap}
+a,.linkbtn{color:#14604e;text-underline-offset:3px}
+.linkbtn{border:0;border-radius:0;padding:2px;min-height:0;font-size:13px;text-decoration:underline;text-align:left}
+.hint{line-height:1.6}.links .hint{margin-right:auto}details{margin:11px 0 0;border-top:1px solid #e5ebe7;padding-top:11px;font-size:14px;color:#425b54}summary{cursor:pointer;color:#1c4c41;font-weight:600}
+details p{max-width:92ch;margin-top:9px}code{font:13px/1.4 ui-monospace,Menlo,monospace;background:#f1f4f0;border-radius:4px;padding:2px;overflow-wrap:anywhere}
+.notice{margin-top:14px;border-radius:8px;padding:12px;background:#fff1de;color:#783805;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.stat{background:#fff;padding:13px 18px;border:1px solid var(--line);border-radius:12px}
+.stat:first-child{background:#173c35;color:white;border-color:#173c35}.stat b{display:block;font:650 31px/1.18 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.stat small{display:block;margin-top:4px;font-size:13px;color:var(--muted)}.stat:first-child small{color:#d3e4dc}.stat.flag b{color:#9d4a13}.stat.ok b{color:var(--brand)}
+#meta{display:block;font-size:13px;margin:9px 2px;overflow-wrap:anywhere}
+.results{padding:0;overflow:hidden;margin-top:14px}.bar{padding:16px 18px}.bar+.bar{padding-top:0}
+.choices{gap:3px;background:#f0f3f0;padding:3px;border-radius:9px}.choices button{font-size:13px;border-color:transparent;background:transparent;padding:7px 11px;min-height:32px;color:var(--muted)}.choices button[aria-pressed=true]{background:white;color:#184d3d;border-color:#d0dcd5;box-shadow:0 1px 2px #173c3512}
+input[type=search]{font-size:14px;background:white;border-radius:7px;border:1px solid #cdd8d1;padding:8px 12px;min-height:38px;max-width:100%;width:250px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}td,th{padding:12px 15px;word-break:normal;overflow-wrap:anywhere;vertical-align:top;border-block-start:1px solid #e3e9e4}
+th{background:#f6f8f6;color:#47625a;letter-spacing:.13px}td{font-size:14px;line-height:1.43;font-variant-numeric:tabular-nums}
+th:first-child{width:24%}th:nth-child(2){width:16%}th:nth-child(5){width:22%}
+td b{font-size:13px;letter-spacing:.16px}td span{display:block;margin-top:3px}td .sku{font:600 13px/1.43 ui-monospace,Menlo,monospace;color:var(--ink)}
+td code{background:none;padding:0}td .tagline{color:var(--muted);font-size:12px}.pair{white-space:pre-wrap;max-height:104px;overflow:auto}.warn{color:#90400f;font-weight:600}.good{color:var(--brand);font-weight:600}
+tbody tr:hover{background:#fbfcfa}.paging{border-top:1px solid var(--line);padding:14px 18px}
+#empty{text-align:center;padding:30px 12px;color:var(--muted)}.paging button{padding:7px 12px;min-height:34px}
+footer{border-top:1px solid var(--line);padding-top:14px}footer p{margin:7px 0}footer a{white-space:normal}
+[hidden]{display:none!important}
+@media(max-width:870px){.inputs{grid-template-columns:1fr 1fr}.inputs .primary{grid-column:1/-1}.sub{font-size:15px}td,th{padding:10px}.bar{padding:14px}.stat{padding:12px}.stat small{font-size:12px}}
+@media(max-width:690px){main{padding:22px 0}.sub{font-size:14px}.inputs{grid-template-columns:1fr}.box{padding:13px}.results{padding:0}.stats{grid-template-columns:1fr 1fr}.tools .tag{display:none}.bar{gap:10px}.choices{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.choices button{padding:6px 4px;min-height:36px;font-size:12px}.bar input[type=search]{width:100%}.rowbtn{width:100%}.rowbtn button{flex:1;min-width:115px;font-size:13px;padding:9px 6px}.rowbtn #swap{flex-basis:100%}.stat b{font-size:27px}
+ table,tbody,tr,td{display:block;width:100%}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px}tr{border-top:1px solid var(--line);padding:8px 15px}td{display:grid;grid-template-columns:34% minmax(0,1fr);padding:4px 0;gap:6px;border:0}td::before{content:attr(data-label);font-weight:600;font-size:12px;color:#5d716c;padding-top:2px}td:first-child{display:block;margin-bottom:3px}td:first-child:before{display:none}td:first-child span{display:inline;margin-left:8px}.paging{padding:12px}.paging div{width:100%;justify-content:space-between}.stamp{font-size:10px}.brand{gap:7px;font-size:16px}.brand svg{width:28px;height:28px}.tools{gap:6px}#lang{font-size:13px;padding:8px 9px;min-height:35px}}
+</style>
+</head><body>
+<header><nav><div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#184f42"/><path d="M8 9h16M8 15h6M8 21h4" stroke="#dcf1e9" stroke-width="2" stroke-linecap="round"/><path d="m16 20 3 3 6-8" stroke="#bbdb8d" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>Catalog Match</div><div class="tools"><span class="tag" data-t="local"></span><button id="lang"></button></div></nav></header>
+<main><div class="stamp" data-t="section"></div><h1 data-t="title"></h1><p class="sub" data-t="intro"></p>
+<section class="box">
+<div class="inputs">
+<label class="pick"><i>01</i><span class="mainlabel"><b data-t="supplier"></b><em id="chosenA"></em></span><input type="file" accept=".csv,text/csv" id="fileA"></label>
+<label class="pick"><i>02</i><span class="mainlabel"><b data-t="store"></b><em id="chosenB"></em></span><input type="file" accept=".csv,text/csv" id="fileB"></label>
+<button class="primary" id="compare" data-t="check" disabled></button>
+</div>
+<div class="links"><span class="hint" data-t="limits"></span><button class="linkbtn" id="getA" data-t="getA"></button><button class="linkbtn" id="getB" data-t="getB"></button></div>
+<details><summary data-t="help"></summary><p data-t="howA"></p><p data-t="howB"></p><p data-t="howC"></p><p data-t="howD"></p></details>
+<div id="error" class="notice" role="alert" hidden></div>
+</section>
+<div class="title"><h2 data-t="demo" id="heading"></h2><div class="rowbtn"><button id="swap" data-t="swap"></button><button id="reset" data-t="reset"></button><button class="primary" id="save" data-t="save"></button></div></div>
+<div class="stats">
+<div class="stat"><b id="total"></b><small data-t="keys"></small></div>
+<div class="stat flag"><b id="issues"></b><small data-t="flag"></small></div>
+<div class="stat ok"><b id="clear"></b><small data-t="pass"></small></div>
+<div class="stat"><b id="skips"></b><small data-t="skip"></small></div>
+</div>
+<p class="hint" id="proof" data-t="proof" hidden></p><p id="meta" class="meta" aria-live="polite"></p>
+<section class="box results">
+<div class="bar"><div class="choices" role="group" id="choices">
+<button data-filter="all" data-t="all"></button><button data-filter="warn" data-t="flag"></button><button data-filter="good" data-t="pass"></button>
+</div><input type="search" id="find" maxlength="90"></div>
+<table><thead><tr><th data-t="product"></th><th data-t="column"></th><th data-t="supplierCol"></th><th data-t="storeCol"></th><th data-t="finding"></th></tr></thead><tbody id="list"></tbody></table>
+<div id="empty" hidden data-t="none"></div>
+<div class="bar paging"><span id="page" class="hint" aria-live="polite"></span><div class="actions"><button id="prev" data-t="prev"></button><button id="next" data-t="next"></button></div></div>
+</section>
+<footer><p data-t="privacy"></p><p data-t="disclosure"></p><p><a href="https://experienceleague.adobe.com/en/docs/commerce-admin/systems/data-transfer/data-attributes-product" data-t="source" rel="noreferrer"></a> · <a href="https://github.com/ntbaoheyhey/catalog-ocr-review/issues/new?template=layout.yml" data-t="feedback" rel="noreferrer"></a></p></footer>
+</main>
+<script id="engine">const catalog = (() => {
+  const maxSize = 2 * 1024 * 1024, maxRows = 5000;
+  function fail(reason, at = 0, field = '') {
+    throw Object.assign(new Error(reason), {reason, at, field});
+  }
+  function parse(text) {
+    if (text.length > maxSize) fail('size');
+    const input = text.replace(/^\uFEFF/, '');
+    if (/[\x00-\x08\x0B\x0C\x0E-\x1F]/u.test(input)) fail('encoding');
+    const rows = [];
+    let fields = [], cell = '', quoted = false, closed = false, line = 1, first = 1;
+    function finishCell() {
+      if (fields.length >= 256 || cell.length > 65536) fail('width', first);
+      fields.push(cell);
+      cell = '';
+      closed = false;
+    }
+    function finishRow() {
+      if (fields.length || cell || closed) {
+        finishCell();
+        rows.push({line:first, cells:fields});
+        if (rows.length > maxRows + 1) fail('size');
+        fields = [];
+      }
+    }
+    for (let i = 0; i < input.length; i++) {
+      const c = input[i];
+      if (quoted) {
+        if (c === '"') {
+          if (input[i + 1] === '"') { cell += '"'; i++; }
+          else { quoted = false; closed = true; }
+        } else if (c === '\n' || c === '\r') {
+          if (c === '\r' && input[i + 1] === '\n') i++;
+          cell += '\n'; line++;
+        } else cell += c;
+      } else if (c === ',') finishCell();
+      else if (c === '\r' || c === '\n') {
+        finishRow();
+        if (c === '\r' && input[i + 1] === '\n') i++;
+        first = ++line;
+      } else if (closed) fail('quote', first);
+      else if (c === '"') {
+        if (cell.length) fail('quote', first);
+        quoted = true;
+      } else cell += c;
+    }
+    if (quoted) fail('quote', first);
+    finishRow();
+    if (rows.length < 2) fail('empty');
+    const header = rows.shift().cells.map(s => s.trim().toLowerCase());
+    if (header.includes('') || new Set(header).size !== header.length) fail('header');
+    return {header, rows:rows.map(({line, cells}) => {
+      if (cells.length !== header.length) fail('columns', line);
+      const fields = Object.create(null);
+      header.forEach((k, i) => fields[k] = cells[i]);
+      return {line, fields};
+    })};
+  }
+  function prepare(text, role) {
+    try {
+      const {header, rows} = parse(text);
+      const source = role === 'supplier';
+      const price = source && !header.includes('price') ? 'unit_usd' : 'price';
+      if (source && header.includes('price') && header.includes('unit_usd')) fail('prices');
+      if (source && !header.includes('price') && !header.includes('unit_usd')) fail('required', 1, 'price / unit_usd');
+      for (const field of ['sku', 'name', price]) {
+        if (!header.includes(field)) fail('required', 1, field);
+      }
+      const groups = new Map();
+      let skipped = 0;
+      for (const row of rows) {
+        const f = row.fields;
+        if (!source && f.store_view_code?.trim()) { skipped++; continue; }
+        if (!f.sku || !f.sku.trim() || f.sku !== f.sku.trim() || f.sku.length > 64 || /[\r\n\t]/.test(f.sku)) fail('id', row.line);
+        const key = f.sku.normalize('NFKC').toUpperCase();
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(row);
+      }
+      if (!groups.size) fail('scope');
+      return {groups, header, price, skipped, included:rows.length - skipped};
+    } catch (error) { error.role = role; throw error; }
+  }
+  function amount(s) {
+    const m = /^(\d{1,12})(?:\.(\d{1,4}))?$/.exec(s.trim());
+    if (!m) return null;
+    return BigInt(m[1]) * 10000n + BigInt((m[2] || '').padEnd(4, '0'));
+  }
+  function attribute(row, name) {
+    const values = [row[name] || ''];
+    for (const pair of (row.additional_attributes || '').split(',')) {
+      const cut = pair.indexOf('=');
+      if (cut > 0 && pair.slice(0,cut).trim().toLowerCase() === name) values.push(pair.slice(cut + 1));
+    }
+    const distinct = [...new Set(values.map(x => x.trim()).filter(Boolean))];
+    return {value:distinct.join(' / '), conflict:distinct.length > 1};
+  }
+  function inspect(supplier, shop) {
+    const master = prepare(supplier, 'supplier'), store = prepare(shop, 'store');
+    const keys = new Set([...master.groups.keys(), ...store.groups.keys()]);
+    const compareQty = master.header.includes('quantity') && store.header.includes('qty');
+    const checked = [];
+    for (const key of keys) {
+      const left = master.groups.get(key) || [], right = store.groups.get(key) || [];
+      const a = left[0]?.fields, b = right[0]?.fields;
+      const record = {sku:a?.sku || b.sku, title:a?.name || b?.name || '',
+        ref:a?.ref || '', sourceLines:left.map(r=>r.line).join(', '),
+        storeLines:right.map(r=>r.line).join(', '), findings:[]};
+      const flag = (kind, field, expected = '', actual = '') =>
+        record.findings.push({kind, field, expected, actual});
+      if (left.length > 1 || right.length > 1) {
+        flag('duplicate', 'sku', String(left.length), String(right.length));
+      } else if (!a) flag('extra', 'sku', '', b.sku);
+      else if (!b) flag('missing', 'sku', a.sku, '');
+      else if (a.sku !== b.sku) flag('ambiguous', 'sku', a.sku, b.sku);
+      else if ('product_type' in b && b.product_type.trim() !== 'simple') {
+        flag('unsupported', 'product_type', 'simple', b.product_type);
+      } else {
+        const x = amount(a[master.price]), y = amount(b.price);
+        if (x === null || y === null) flag('invalid', 'price', a[master.price], b.price);
+        else if (x !== y) flag('difference','price', a[master.price], b.price);
+        if (compareQty) {
+          const expected = amount(a.quantity), actual = amount(b.qty);
+          if (expected === null || actual === null) flag('invalidQty','qty',a.quantity,b.qty);
+          else if (expected !== actual) flag('difference','qty',a.quantity,b.qty);
+        }
+        for (const field of ['name','mpn','capacity']) {
+          if (!(field in a)) continue;
+          const actual = field === 'name' ? {value:b.name.trim()} : attribute(b, field);
+          const expected = a[field].trim();
+          if (actual.conflict) flag('conflict', field, expected, actual.value);
+          else if (!expected) flag('incomplete', field, '', actual.value);
+          else if (actual.value !== expected) flag(actual.value ? 'difference' : 'blank', field, expected, actual.value);
+        }
+        for (const field of ['description', 'base_image']) {
+          if (!(field in b)) flag('omitted',field);
+          else if (!b[field].trim() || ['no_selection','__empty__value__'].includes(b[field].trim().toLowerCase())) flag('blank', field);
+        }
+      }
+      checked.push(record);
+    }
+    return {checked, supplier:master.included, store:store.included, skipped:store.skipped,
+      optional:['mpn','capacity'].filter(f=>master.header.includes(f)).concat(compareQty ? ['qty'] : [])};
+  }
+  function csv(rows) {
+    function escape(value) {
+      let s = String(value ?? '');
+      if (/^[\s\u200B-\u200F\uFEFF]*[=+@\-＝＋＠－]/u.test(s) || /^[\t\r\n]/.test(s)) s = "'"+s;
+      return '"'+s.replaceAll('"','""')+'"';
+    }
+    return '\uFEFF'+rows.map(row=>row.map(escape).join(',')).join('\r\n')+'\r\n';
+  }
+  function report(result) {
+    const lines = [['sku','supplier_line','store_line','source_ref','finding','field','supplier_value','store_value']];
+    for (const r of result.checked) {
+      const base = [r.sku,r.sourceLines,r.storeLines,r.ref];
+      if (!r.findings.length) lines.push([...base,'pass','','','']);
+      for (const f of r.findings) lines.push([...base,f.kind,f.field,f.expected,f.actual]);
+    }
+    return csv(lines);
+  }
+  return {inspect, csv, report, parse, maxSize, maxRows};
+})();
+</script>
+<script id="demo">const sample = (() => {
+  const products = [
+    ['ARC-101','Atlas portable SSD','00142-A','1 TB','84.95'],
+    ['ARC-102','Vela flash drive','00028-V','128 GB','14.50'],
+    ['ARC-103','Ridge memory kit','RG-32','32 GB','96.00'],
+    ['ARC-104','Birch microSD card','B-256','256 GB','23.75'],
+    ['ARC-105','Quay external drive','QD-4','4 TB','102.90'],
+    ['ARC-106','Atlas portable SSD','00142-B','2 TB','135.00'],
+    ['ARC-107','Vela flash drive','00029-V','256 GB','26.00'],
+    ['ARC-108','Ridge memory kit','RG-16','16 GB','54.00'],
+    ['ARC-109','Birch microSD card','B-512','512 GB','46.99'],
+    ['ARC-110','Quay external drive','QD-8','8 TB','182.40'],
+    ['ARC-111','Glade SSD, M.2','GX-512','512 GB','41.90'],
+    ['ARC-112','Glade SSD, M.2','GX-1','1 TB','69.50']
+  ];
+  const supplier = [['sku','name','mpn','capacity','price','ref']];
+  const store = [['sku','store_view_code','product_type','name','price','description','base_image','additional_attributes']];
+  for (const [sku, name, mpn, capacity, price] of products) {
+    supplier.push([sku,name,mpn,capacity,price,'SHEET-'+sku.slice(-3)]);
+    if (sku === 'ARC-112') continue;
+    store.push([sku,'','simple',name,price+'00',name+' '+capacity, '/demo/'+sku+'.png','mpn='+mpn+',capacity='+capacity]);
+  }
+  store[1][4] = '849.50';
+  store[2][7] = 'mpn=28-V,capacity=128 GB';
+  store[3][7] = 'mpn=RG-32,capacity=16 GB';
+  store[4][5] = '';
+  store[4][6] = 'no_selection';
+  store.push([...store[5]]);
+  store.push(['ARC-119','','simple','Pine USB drive','12.90','Pine USB drive 64 GB','/demo/ARC-119.png','mpn=P-64,capacity=64 GB']);
+  const localized = [...store[6]];
+  localized[1]='vi_vn';
+  localized[3]='Ổ SSD di động Atlas';
+  store.push(localized);
+  return {supplier:catalog.csv(supplier),store:catalog.csv(store)};
+})();
+
+// The original reviewed export and a simulated store using the pre-review quantities.
+const ocrSample = {"supplier": "\ufeffbatch,row,sku,name,quantity,unit_usd,category,total_usd,min_word_score\r\nA,1,CAT-3501,Maple notebook,3,1.25,Stationery,3.75,92.3\r\nA,2,CAT-3514,Color tabs,34,5.50,Stationery,187.00,91.6\r\nA,3,CAT-3527,Glass jar,10,9.75,Home,97.50,90.8\r\nA,4,CAT-3540,Web camera,41,14.00,Electronics,574.00,90.5\r\nA,5,CAT-3553,Binder clips,17,18.25,Stationery,310.25,90.5\r\nA,6,CAT-3566,Wall hook,48,1.75,Home,84.00,92.2\r\nA,7,CAT-3579,Audio cable,24,6.00,Electronics,144.00,92.1\r\nA,8,CAT-3592,Graph paper,55,10.25,Stationery,563.75,92.6\r\nA,9,CAT-3605,Linen towel,31,14.50,Home,449.50,92.4\r\nA,10,CAT-3618,Soap dish,7,18.75,Home,131.25,92.4\r\nA,11,CAT-3631,Desk speaker,38,2.25,Electronics,85.50,90.1\r\nA,12,CAT-3644,Desk pad,14,6.50,Stationery,91.00,92.0\r\nB,1,CAT-3657,Water jug,45,10.75,Home,483.75,92.8\r\nB,2,CAT-3670,Laptop stand,21,15.00,Electronics,315.00,91.7\r\nB,3,CAT-3683,Paper folder,52,19.25,Stationery,1001.00,91.9\r\nB,4,CAT-3696,Ceramic tray,28,2.75,Home,77.00,89.0\r\nB,5,CAT-3709,Mouse pad,4,7.00,Electronics,28.00,92.2\r\nB,6,CAT-3722,Phone case,35,11.25,Electronics,393.75,91.4\r\nB,7,CAT-3735,Blue marker,11,15.50,Stationery,170.50,76.9\r\nB,8,CAT-3748,Cloth napkin,42,19.75,Home,829.50,92.6\r\nB,9,CAT-3761,Card reader,18,3.25,Electronics,58.50,93.1\r\nB,10,CAT-3774,Pencil case,49,7.50,Stationery,367.50,92.0\r\nB,11,CAT-3787,Tea cup,25,11.75,Home,293.75,91.0\r\nB,12,CAT-3800,USB hub,56,16.00,Electronics,896.00,92.5\r\n", "store": "\ufeffsku,store_view_code,product_type,name,price,qty,description,base_image\r\nCAT-3501,,simple,Maple notebook,1.25,3,Stationery / Maple notebook,/demo/CAT-3501.png\r\nCAT-3514,,simple,Color tabs,5.50,34,Stationery / Color tabs,/demo/CAT-3514.png\r\nCAT-3527,,simple,Glass jar,9.75,10,Home / Glass jar,/demo/CAT-3527.png\r\nCAT-3540,,simple,Web camera,14.00,41,Electronics / Web camera,/demo/CAT-3540.png\r\nCAT-3553,,simple,Binder clips,18.25,17,Stationery / Binder clips,/demo/CAT-3553.png\r\nCAT-3566,,simple,Wall hook,1.75,48,Home / Wall hook,/demo/CAT-3566.png\r\nCAT-3579,,simple,Audio cable,6.00,24,Electronics / Audio cable,/demo/CAT-3579.png\r\nCAT-3592,,simple,Graph paper,10.25,55,Stationery / Graph paper,/demo/CAT-3592.png\r\nCAT-3605,,simple,Linen towel,14.50,31,Home / Linen towel,/demo/CAT-3605.png\r\nCAT-3618,,simple,Soap dish,18.75,7,Home / Soap dish,/demo/CAT-3618.png\r\nCAT-3631,,simple,Desk speaker,2.25,38,Electronics / Desk speaker,/demo/CAT-3631.png\r\nCAT-3644,,simple,Desk pad,6.50,14,Stationery / Desk pad,/demo/CAT-3644.png\r\nCAT-3657,,simple,Water jug,10.75,45,Home / Water jug,/demo/CAT-3657.png\r\nCAT-3670,,simple,Laptop stand,15.00,21,Electronics / Laptop stand,/demo/CAT-3670.png\r\nCAT-3683,,simple,Paper folder,19.25,52,Stationery / Paper folder,/demo/CAT-3683.png\r\nCAT-3696,,simple,Ceramic tray,2.75,28,Home / Ceramic tray,/demo/CAT-3696.png\r\nCAT-3709,,simple,Mouse pad,7.00,4,Electronics / Mouse pad,/demo/CAT-3709.png\r\nCAT-3722,,simple,Phone case,11.25,35,Electronics / Phone case,/demo/CAT-3722.png\r\nCAT-3735,,simple,Blue marker,15.50,1,Stationery / Blue marker,/demo/CAT-3735.png\r\nCAT-3748,,simple,Cloth napkin,19.75,42,Home / Cloth napkin,/demo/CAT-3748.png\r\nCAT-3761,,simple,Card reader,3.25,18,Electronics / Card reader,/demo/CAT-3761.png\r\nCAT-3774,,simple,Pencil case,7.50,49,Stationery / Pencil case,/demo/CAT-3774.png\r\nCAT-3787,,simple,Tea cup,11.75,25,Home / Tea cup,/demo/CAT-3787.png\r\nCAT-3800,,simple,USB hub,16.00,56,Electronics / USB hub,/demo/CAT-3800.png\r\n"};
+</script>
+<script id="ui">const words = {
+  local:['Runs on your device','Chạy trên máy của bạn'],
+  section:['Catalog OCR Review  /  CSV','Catalog OCR Review  /  CSV'],
+  title:['Check a product catalog','Đối soát danh mục sản phẩm'],
+  intro:['Compare supplier records with a store export. Find mismatched prices, missing data and duplicate SKUs before importing.','So sánh bảng của nhà cung cấp với dữ liệu cửa hàng để tìm chênh lệch giá, ô trống và mã trùng trước khi nhập.'],
+  supplier:['Choose supplier CSV','Chọn CSV nhà cung cấp'], store:['Choose store CSV','Chọn CSV cửa hàng'],
+  check:['Compare files','Đối soát hai tệp'], busy:['Comparing…','Đang đối soát…'],
+  limits:['UTF-8 · Comma-separated · Up to 2 MiB and 5,000 rows per file','UTF-8 · Phân cách bằng dấu phẩy · Mỗi tệp tối đa 2 MiB và 5.000 dòng'],
+  getA:['Supplier sample ↓','Mẫu nguồn ↓'], getB:['Store sample ↓','Mẫu cửa hàng ↓'],
+  help:['CSV columns and checks','Cấu trúc CSV và cách kiểm tra'],
+  howA:['Supplier · Use sku, name and price. The reviewed Catalog OCR CSV can use unit_usd instead of price. Include mpn and capacity to compare those fields. Optional ref identifies a private source row.','Bảng nguồn cần sku, name và price. Bảng từ Catalog OCR có thể dùng unit_usd thay price. Thêm mpn và capacity để kiểm tra mã nhà sản xuất và dung lượng. Cột ref tùy chọn giúp truy lại dòng gốc.'],
+  howB:['Store · Use sku, name, price, description and base_image. Missing description or image columns are flagged. If quantity and qty are supplied in the source and store respectively, compare stock for the same date and unit. Read mpn and capacity from custom columns or simple comma-separated key=value pairs in additional_attributes. Keep values containing commas in their own columns.','Bảng cửa hàng dùng sku, name, price, description và base_image. Thiếu cột mô tả hoặc ảnh sẽ có cảnh báo. Nếu nguồn có quantity và cửa hàng có qty, công cụ so cả số lượng. Chỉ so lượng cùng thời điểm và đơn vị. mpn và capacity là trường tùy chỉnh, có thể là cột riêng hoặc các cặp key=value đơn giản trong additional_attributes, phân cách bằng dấu phẩy. Giá trị chứa dấu phẩy phải dùng cột riêng.'],
+  howC:['Only the default store view is compared. Rows with nonempty store_view_code are counted separately. If product_type is present, only simple is supported. The two prices must use the same currency and tax basis. Use a decimal point, up to 4 fractional digits and no grouping marks.','Chỉ đối soát dữ liệu mặc định. Dòng có store_view_code được đếm riêng và bỏ qua. Nếu có product_type, chỉ hỗ trợ simple. Hai bảng phải cùng loại tiền và cách tính thuế. Dùng dấu chấm thập phân, tối đa 4 số lẻ, không dùng dấu phân tách hàng nghìn.'],
+  howD:['SKUs must match exactly. Similar spellings and duplicate keys stop automatic matching. For duplicates, the two values are row counts. The report shows original line numbers and one line per finding or passing SKU. Leading formula characters are escaped. Open identifier columns as text to retain leading zeros.','Mã SKU phải giống hệt nhau. Mã trùng hoặc khác cách viết được tách ra để kiểm tra. Với mã trùng, hai giá trị là số dòng mỗi bên. Báo cáo có số dòng gốc và một dòng cho từng lỗi hoặc SKU đạt. Ký tự mở đầu công thức được chặn. Khi mở CSV, chọn kiểu văn bản cho cột mã để giữ số 0 ở đầu.'],
+  swap:['Try the 24-row OCR case','Thử 24 dòng OCR'],back:['Try the electronics case','Thử bảng điện tử'],
+  old:['Sample · OCR comparison','Mẫu thử · Đối soát OCR'],
+  proof:['The simulated store kept the original OCR reading for CAT-3735. Both files use the same stock snapshot. The source has 11 units at USD 15.50 and the store shows 1. This is a fictional difference of USD 155.','Cửa hàng giả lập giữ số liệu OCR cũ của CAT-3735. Cùng một lần kiểm kê, bảng đã sửa ghi 11 sản phẩm, cửa hàng ghi 1. Với đơn giá 15,50 USD, chênh lệch giả lập là 155 USD.'],
+  demo:['Sample · Fictional products','Mẫu thử · Sản phẩm giả lập'],ready:['Your comparison','Kết quả của bạn'],
+  waiting:['Choose both files and compare','Chọn đủ hai tệp rồi bấm đối soát'],
+  reset:['Reset sample','Đặt lại mẫu'],save:['Full report ↓','Tải toàn bộ ↓'],
+  keys:['SKUs checked','Mã đã kiểm tra'],flag:['Review','Cần xem lại'],pass:['Passed','Đạt'],
+  skip:['Store-view rows skipped','Dòng theo cửa hàng đã bỏ qua'],
+  all:['All','Tất cả'],search:['Find a SKU or product','Tìm mã hoặc tên sản phẩm'],
+  product:['SKU / Product','Mã / Sản phẩm'],column:['Field','Trường'],supplierCol:['Supplier','Nguồn'],storeCol:['Store','Cửa hàng'],finding:['Result','Kết quả'],
+  difference:['Different value','Lệch giá trị'],duplicate:['Duplicate · row counts','Trùng mã · số dòng'],extra:['Store only','Chỉ có ở cửa hàng'],
+  missing:['Missing from store','Thiếu ở cửa hàng'],ambiguous:['Check SKU spelling','Kiểm tra cách viết mã'],
+  invalidQty:['Invalid quantity','Số lượng sai định dạng'],invalid:['Invalid price','Giá sai định dạng'],unsupported:['Check product type','Kiểm tra loại sản phẩm'],
+  blank:['Missing value','Thiếu dữ liệu'],conflict:['Conflicting attributes','Thuộc tính mâu thuẫn'],
+  incomplete:['Incomplete source','Nguồn thiếu dữ liệu'],omitted:['Column missing','Thiếu cột'],
+  none:['No matching results','Không có kết quả phù hợp'],prev:['← Previous','← Trước'],next:['Next →','Sau →'],
+  privacy:['Processing stays in this tab. No uploads, price changes or store connections. Clear the selection after use. Keep reports private and use only fictional data in public issues.','Dữ liệu chỉ được xử lý trong thẻ này. Công cụ không tải tệp lên, thay giá hay kết nối cửa hàng. Hãy xóa lựa chọn sau khi dùng và giữ riêng báo cáo. Chỉ đăng ví dụ giả trên GitHub.'],
+  disclosure:['Download the report for review only. Do not import it into your store. It checks field presence and selected values. It cannot confirm facts, fetch images or assess image quality. Built with OpenAI Codex.','Báo cáo chỉ phục vụ đối soát, không dùng để nhập vào cửa hàng. Công cụ kiểm tra sự hiện diện của trường và một số giá trị. Công cụ không xác minh thông số thực, tải ảnh hoặc đánh giá chất lượng ảnh. Phát triển bằng OpenAI Codex.'],
+  source:['Adobe Commerce field reference ↗','Tài liệu trường dữ liệu Adobe Commerce ↗'],feedback:['Request a layout with fictional data on GitHub ↗','Đề xuất mẫu bằng dữ liệu giả trên GitHub ↗'],
+  size:['File exceeds the size or row limit.','Tệp vượt giới hạn dung lượng hoặc số dòng.'],
+  encoding:['Use a UTF-8 text file.','Hãy dùng tệp văn bản UTF-8.'],width:['Too many columns or a field is too long.','Quá nhiều cột hoặc có ô quá dài.'],
+  quote:['Invalid CSV quotation.','Dấu ngoặc kép không hợp lệ.'],columns:['Unexpected number of fields.','Số cột không khớp tiêu đề.'],
+  empty:['Add a header and at least one data row.','Cần tiêu đề và tối thiểu một dòng dữ liệu.'],header:['Blank or repeated column name.','Tên cột trống hoặc lặp.'],
+  prices:['Choose price or unit_usd, not both.','Chỉ dùng một trong hai cột price và unit_usd.'],required:['Missing column','Thiếu cột'],
+  id:['Invalid SKU. Check spacing and the 64-character limit.','SKU không hợp lệ. Kiểm tra khoảng trắng và giới hạn 64 ký tự.'],scope:['No default store rows found.','Không có dòng cửa hàng mặc định.'],
+  read:['Unable to read this file.','Không đọc được tệp này.']
+};
+const $ = id => document.getElementById(id);
+let vi = location.hash.endsWith('vi') || (location.protocol === 'file:' && !location.hash.endsWith('en'));
+let demo = sample;
+const tr = k => words[k][Number(vi)];
+const cols = ['product','column','supplierCol','storeCol','finding'];
+let current = null, issue = null, mode = 'all', offset = 0, sequence = 0, running = false, isDemo = true;
+const block = 12;
+function note(el, text, cls = '') {
+  const s = document.createElement('span');
+  s.textContent = text; s.className = cls; el.append(s);
+}
+function addRow(r,f) {
+  const row = $('list').insertRow();
+  const cell = cols.map(k => { const td = row.insertCell(); td.dataset.label=tr(k); return td; });
+  note(cell[0],r.sku,'sku');
+  note(cell[0],r.title,'tagline');
+  cell[1].textContent=f?.field || '—';
+  for (const [i,lines,value] of [[2,r.sourceLines,f?.expected],[3,r.storeLines,f?.actual]]) {
+    note(cell[i],value || '—','pair');
+    if (lines) note(cell[i],(vi?'Dòng ':'Line ')+lines,'tagline');
+  }
+  note(cell[4],tr(f?.kind || 'pass'),f ? 'warn' : 'good');
+}
+function showRows() {
+  $('list').replaceChildren();
+  const term = $('find').value.trim().toLowerCase();
+  const rows = [];
+  for (const r of current?.checked || []) {
+    if (mode === 'warn' && !r.findings.length || mode === 'good' && r.findings.length) continue;
+    if (term && !(r.sku+' '+r.title).toLowerCase().includes(term)) continue;
+    if (!r.findings.length) rows.push([r, null]);
+    for (const f of r.findings) rows.push([r,f]);
+  }
+  const last = Math.min(rows.length,offset+block);
+  for (const [r,f] of rows.slice(offset,last)) addRow(r,f);
+  $('empty').hidden = rows.length > 0;
+  $('page').textContent=(rows.length ? (offset+1)+'–'+last : '0')+' / '+rows.length+(vi?' dòng báo cáo':' report rows');
+  $('prev').disabled = !offset;
+  $('next').disabled = last>=rows.length;
+  for (const el of document.querySelectorAll('[data-filter]')) el.setAttribute('aria-pressed',String(el.dataset.filter===mode));
+}
+function paint() {
+  document.documentElement.lang=vi?'vi':'en';
+  document.title=tr('title')+' · Catalog Match';
+  for(const n of document.querySelectorAll('[data-t]')) n.textContent=tr(n.dataset.t);
+  $('lang').textContent=vi?'English':'Tiếng Việt';
+  $('find').placeholder=tr('search'); $('find').setAttribute('aria-label',tr('search'));
+  $('chosenA').textContent=$('fileA').files[0]?.name || 'sku, name, price, mpn…';
+  $('chosenB').textContent=$('fileB').files[0]?.name || 'sku, name, price, description…';
+  $('compare').disabled=running || !$('fileA').files[0] || !$('fileB').files[0];
+  $('compare').textContent=tr(running?'busy':'check');
+  $('heading').textContent=tr(current ? (isDemo ? (demo===sample?'demo':'old') : 'ready') : 'waiting');
+  $('swap').textContent=tr(demo===sample?'swap':'back');
+  $('proof').hidden=!isDemo || demo!==ocrSample;
+  $('save').disabled=!current;
+  $('error').hidden=!issue;
+  if(issue) $('error').textContent=[issue.role ? tr(issue.role+'Col') : '',issue.at?(vi?'dòng ':'line ')+issue.at:'', tr(issue.reason in words ? issue.reason : 'read'),issue.field].filter(Boolean).join(' · ');
+  $('meta').textContent='';
+  const total=current?.checked.length||0;
+  const flagged=current?.checked.filter(r=>r.findings.length).length||0;
+  const count=current?.checked.reduce((n,r)=>n+r.findings.length,0)||0;
+  for(const [id,n]of Object.entries({total,issues:flagged,clear:total-flagged,skips:current?.skipped})) $(id).textContent=current ? n : '—';
+  if (current) {
+    const fields=['name','price',...current.optional].join(', ');
+    $('meta').textContent=vi ? current.supplier+' dòng nguồn · '+current.store+' dòng mặc định · '+count+' cảnh báo · So sánh '+fields : current.supplier+' supplier rows · '+current.store+' default rows · '+count+' findings · Comparing '+fields;
+  }
+  document.querySelector('.results').hidden=!current;
+  showRows();
+}
+function invalidate() {
+  sequence++; running=false; current=null; issue=null; isDemo=false;
+  mode='all';offset=0;$('find').value='';
+}
+function reset(source = sample) {
+  demo = source;
+  invalidate();
+  $('fileA').value='';$('fileB').value='';
+  current=catalog.inspect(demo.supplier,demo.store);
+  if (demo===ocrSample) mode='warn';
+  isDemo=true; paint();
+}
+async function loadFile(file,role) {
+  if(file.size>catalog.maxSize) throw {role,reason:'size'};
+  let data;
+  try { data=await file.arrayBuffer(); } catch {throw {role,reason:'read'};}
+  try {return new TextDecoder('utf-8',{fatal:true}).decode(data);} catch {throw {role,reason:'encoding'};}
+}
+$('compare').onclick=async()=>{
+  const a=$('fileA').files[0], b=$('fileB').files[0];
+  if(!a || !b)return;
+  invalidate(); const n=sequence; running=true; paint();
+  try {
+    const pair=await Promise.all([loadFile(a,'supplier'),loadFile(b,'store')]);
+    if(n!==sequence)return;
+    current=catalog.inspect(...pair);
+  } catch(e) { if(n===sequence)issue=e; }
+  finally { if(n===sequence){running=false;paint();} }
+};
+function download(text,name){
+  const blob=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=blob;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(blob),5000);
+}
+$('getA').onclick=()=>download(demo.supplier,'sample-supplier.csv');
+$('getB').onclick=()=>download(demo.store,'sample-store.csv');
+$('save').onclick=()=>{ if (current) download(catalog.report(current),isDemo?'sample-review.csv':'catalog-review.csv'); };
+for(const id of ['fileA','fileB']) $(id).onchange=()=>{invalidate();paint();};
+$('lang').onclick=()=>{vi=!vi;paint();};
+$('reset').onclick=()=>reset();
+$('swap').onclick=()=>reset(demo===sample ? ocrSample : sample);
+$('find').oninput=()=>{offset=0;showRows();};
+for(const el of document.querySelectorAll('[data-filter]'))el.onclick=()=>{mode=el.dataset.filter;offset=0;showRows();};
+$('prev').onclick=()=>{offset=Math.max(0,offset-block);showRows();};
+$('next').onclick=()=>{offset+=block;showRows();};
+reset(location.hash.startsWith('#ocr') ? ocrSample : sample);
+</script>
+</body></html>

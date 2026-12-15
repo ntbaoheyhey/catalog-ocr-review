@@ -15,6 +15,35 @@ The most useful example is **[image B](inputs/catalog-B.png), row 7**. Tesseract
 
 OpenAI Codex generated the fictional data, ran Tesseract, checked the uncertain quantity against the image and compared the final rows with the synthetic reference. The label rules use keywords. This is a reproducible demonstration. Accuracy on other layouts and scans can vary.
 
+## Compare the reviewed CSV with a store export
+
+Open [Catalog Match](https://ntbaoheyhey.github.io/catalog-ocr-review/match.html#ocr-en)
+or save [match.html](match.html) and open it offline. The OCR example compares
+the 24 corrected rows with a simulated store that kept the old quantities.
+The electronics example checks prices, manufacturer part numbers and capacities.
+Both use fictional data.
+
+Choose two comma-separated UTF-8 files (up to 5,000 records and 2 MiB each).
+Keep SKUs as text. Use matching currencies, price bases, stock dates and units.
+Select **Compare files** and review the result before downloading the full report.
+No data is uploaded and no changes are sent to a store.
+
+| File | Fields |
+| --- | --- |
+| Supplier | Required `sku`, `name`, and `price` or `unit_usd`. Optional `mpn`, `capacity`, `quantity` and `ref`. |
+| Store | Required `sku`, `name`, `price`. The report flags missing descriptions or main image paths. Use `description` and `base_image`. If `quantity` and `qty` exist in the respective files, the tool compares them. |
+
+The store example follows the [Adobe Commerce export field reference](https://experienceleague.adobe.com/en/docs/commerce-admin/systems/data-transfer/data-attributes-product).
+Only the default store view is compared. Limit input to simple products.
+When included, `store_view_code` must be empty and `product_type` must be
+`simple` for a row to be compared. The example uses custom `mpn` and
+`capacity` columns or comma-separated `key=value` pairs in `additional_attributes`.
+Use dedicated columns for values with embedded commas. When exporting a report,
+cells that could act as formulas receive a leading apostrophe.
+The report is for human review only. It does not verify image contents,
+manufacturer claims or import compatibility. Test it with Node 22 or newer
+using `node --test test-match.cjs`.
+
 ## Run locally
 
 Python 3.9 or newer is enough to use the supplied TSV files. From the project directory run the tests, then write fresh outputs to a separate folder.
@@ -47,6 +76,8 @@ For a small custom job, an indicative **USD 10** pilot covers up to 25 clear row
 [Describe a layout with fictional data](https://github.com/ntbaoheyhey/catalog-ocr-review/issues/new?template=layout.yml). Include the desired columns and a simple acceptance test. This is a public inquiry. Do not post client files, contact information, payment details or restricted data. A paid job requires separate agreement on scope, permission for AI processing, delivery and payment before work begins.
 
 ## Tiếng Việt
+
+[Mở bản đối soát](https://ntbaoheyhey.github.io/catalog-ocr-review/match.html#ocr-vi) để thử so sánh hai tệp CSV trên máy. Cả hai bảng đều dùng dữ liệu giả lập. Báo cáo chỉ dùng để rà soát. Công cụ không cập nhật dữ liệu cửa hàng.
 
 Mẫu có hai ảnh giả lập, 24 sản phẩm và ba nhóm nhãn. Mở `index.html`, chọn Tiếng Việt rồi chọn từng mã để xem ảnh, số lượng ban đầu và kết quả đã đối chiếu. Mã CAT-3735 ở dòng 7 của ảnh B có số lượng đúng là 11.
 

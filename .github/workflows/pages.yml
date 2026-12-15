@@ -2,7 +2,7 @@ name: Publish the free sample
 on:
   push:
     branches: [main]
-    paths: ["index.html", "inputs/**", "results/**", "ocr/**", "review.py", "test_review.py", "classes.json", "corrections.csv", "README.md", "LICENSE"]
+    paths: ["index.html", "match.html", "test-match.cjs", "inputs/**", "results/**", "ocr/**", "review.py", "test_review.py", "classes.json", "corrections.csv", "README.md", "LICENSE"]
   workflow_dispatch:
     inputs:
       announce:
@@ -29,12 +29,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Test the example with synthetic inputs
-        run: python3 -m unittest -q
+        run: |
+          python3 -m unittest -q
+          node --test test-match.cjs
       - name: Prepare only the public files
         run: |
           mkdir site
-          cp -R index.html .nojekyll README.md LICENSE inputs ocr results classes.json corrections.csv review.py test_review.py site/
+          cp -R index.html match.html .nojekyll README.md LICENSE inputs ocr results classes.json corrections.csv review.py test_review.py site/
           test -f site/index.html
+          test -f site/match.html
           test -z "$(find site -type l -print -quit)"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Create the project-scoped IndexNow verification file
