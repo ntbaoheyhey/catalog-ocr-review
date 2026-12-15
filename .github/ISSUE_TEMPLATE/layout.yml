@@ -1,0 +1,31 @@
+name: Catalog layout / Mẫu bảng sản phẩm
+description: Request support for a new layout with a fictional example.
+title: "[Layout] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Public discussion. Only use fictional content. Never post customer files, contact details or payment information. This inquiry creates no obligation.
+
+        Trao đổi công khai. Chỉ dùng dữ liệu giả. Không đăng dữ liệu khách hàng, thông tin cá nhân hoặc thanh toán.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Inquiry / Nhu cầu
+      options:
+        - Free software suggestion / Góp ý miễn phí
+        - Paid pilot with disclosed AI processing / Hỏi về gói có phí dùng AI
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: One fictional input row and desired result / Một dòng giả và kết quả mong muốn
+      placeholder: "SKU-101, Paper folder, 3, 2.50 → Stationery, 7.50"
+    validations:
+      required: true
+  - type: input
+    id: count
+    attributes:
+      label: Row count, timing and optional budget / Số dòng, thời hạn và ngân sách dự kiến
+      placeholder: "20 rows, one layout, 3 categories"

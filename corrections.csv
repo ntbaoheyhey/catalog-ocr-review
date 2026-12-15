@@ -1,0 +1,2 @@
+batch,row,sku,field,observed,corrected,reason
+B,7,CAT-3735,quantity,1,11,The quantity column on line 7 of catalog B shows two digits. Verified against the image.

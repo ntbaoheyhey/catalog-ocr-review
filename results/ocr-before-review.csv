@@ -1,0 +1,25 @@
+﻿batch,row,sku,name,quantity,unit_usd,category,total_usd,min_word_score
+A,1,CAT-3501,Maple notebook,3,1.25,Stationery,3.75,92.3
+A,2,CAT-3514,Color tabs,34,5.50,Stationery,187.00,91.6
+A,3,CAT-3527,Glass jar,10,9.75,Home,97.50,90.8
+A,4,CAT-3540,Web camera,41,14.00,Electronics,574.00,90.5
+A,5,CAT-3553,Binder clips,17,18.25,Stationery,310.25,90.5
+A,6,CAT-3566,Wall hook,48,1.75,Home,84.00,92.2
+A,7,CAT-3579,Audio cable,24,6.00,Electronics,144.00,92.1
+A,8,CAT-3592,Graph paper,55,10.25,Stationery,563.75,92.6
+A,9,CAT-3605,Linen towel,31,14.50,Home,449.50,92.4
+A,10,CAT-3618,Soap dish,7,18.75,Home,131.25,92.4
+A,11,CAT-3631,Desk speaker,38,2.25,Electronics,85.50,90.1
+A,12,CAT-3644,Desk pad,14,6.50,Stationery,91.00,92.0
+B,1,CAT-3657,Water jug,45,10.75,Home,483.75,92.8
+B,2,CAT-3670,Laptop stand,21,15.00,Electronics,315.00,91.7
+B,3,CAT-3683,Paper folder,52,19.25,Stationery,1001.00,91.9
+B,4,CAT-3696,Ceramic tray,28,2.75,Home,77.00,89.0
+B,5,CAT-3709,Mouse pad,4,7.00,Electronics,28.00,92.2
+B,6,CAT-3722,Phone case,35,11.25,Electronics,393.75,91.4
+B,7,CAT-3735,Blue marker,1,15.50,Stationery,15.50,76.9
+B,8,CAT-3748,Cloth napkin,42,19.75,Home,829.50,92.6
+B,9,CAT-3761,Card reader,18,3.25,Electronics,58.50,93.1
+B,10,CAT-3774,Pencil case,49,7.50,Stationery,367.50,92.0
+B,11,CAT-3787,Tea cup,25,11.75,Home,293.75,91.0
+B,12,CAT-3800,USB hub,56,16.00,Electronics,896.00,92.5

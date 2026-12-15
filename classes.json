@@ -1,0 +1,5 @@
+{
+  "Stationery": ["notebook","folder","paper","marker","tabs","pencil","binder","desk pad"],
+  "Home": ["towel","tray","cup","hook","jug","napkin","jar","soap"],
+  "Electronics": ["mouse","USB","audio","laptop","reader","camera","speaker","phone"]
+}
