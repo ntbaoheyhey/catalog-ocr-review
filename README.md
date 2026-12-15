@@ -15,6 +15,21 @@ The most useful example is **[image B](inputs/catalog-B.png), row 7**. Tesseract
 
 OpenAI Codex generated the fictional data, ran Tesseract, checked the uncertain quantity against the image and compared the final rows with the synthetic reference. The label rules use keywords. This is a reproducible demonstration. Accuracy on other layouts and scans can vary.
 
+## Review three pages of different lengths
+
+[Open the 25-row example](https://ntbaoheyhey.github.io/catalog-ocr-review/results/review-25.html#en) · [Đối chiếu 25 dòng trên ba ảnh](https://ntbaoheyhey.github.io/catalog-ocr-review/results/review-25.html#vi)
+
+Save the HTML file to use it offline. Choose a row or filter to the three corrections.
+Download the reviewed CSV, JSONL labels and cell change log from the example.
+
+OpenAI Codex created the fictional scans, ran Tesseract 5.5.4 in English with page
+segmentation mode 6 and checked the mismatches against the scans. The three pages
+contain 11, 9 and 5 rows. Two quantities printed as 11 were read as letters and a
+product code gained a trailing comma. These cases needed a separate review before
+export because the Python example below expects valid quantities and product codes.
+After review, all 100 source fields, 25 totals and 25 labels matched this fixture.
+Recognition depends on the layout and scan quality.
+
 ## Compare the reviewed CSV with a store export
 
 Open [Catalog Match](https://ntbaoheyhey.github.io/catalog-ocr-review/match.html#ocr-en)
