@@ -84,19 +84,44 @@ def apply_edits(rows, changes):
     return list(result.values())
 
 
+def page_counts(entries):
+    """Parse explicit page IDs so a missing page cannot shift later row checks."""
+    counts = {}
+    for entry in entries:
+        match = re.fullmatch(r"([A-Z0-9]{1,12})=([1-9][0-9]{0,8})", entry)
+        if not match:
+            raise ValueError("Use PAGE=ROWS, for example A=12 B=8")
+        batch, count = match.groups()
+        if batch in counts:
+            raise ValueError("Repeated page ID: " + batch)
+        counts[batch] = int(count)
+    if not counts:
+        raise ValueError("Specify at least one page")
+    return counts
+
+
 def run(root, out, expected=12):
-    if expected <= 0:
-        raise ValueError("Rows per page must be positive")
+    """Validate one common row count or a complete mapping of page IDs to counts."""
+    counts = expected.values() if isinstance(expected, dict) else [expected]
+    if any(type(n) is not int or n <= 0 for n in counts):
+        raise ValueError("Rows per page must be positive integers")
     classes = json.loads((root / "classes.json").read_text(encoding="utf-8"))
     pages = sorted((root / "ocr").glob("read-*.tsv"))
     if not pages:
         raise ValueError("Missing OCR inputs")
+    if isinstance(expected, dict):
+        batches = {page.stem[5:] for page in pages}
+        if set(expected) != batches:
+            missing = sorted(set(expected) - batches)
+            extra = sorted(batches - set(expected))
+            raise ValueError(f"Check page IDs. Missing: {missing}. Unexpected: {extra}.")
     before = []
     for page in pages:
         batch = page.stem[5:]
         if not re.fullmatch(r"[A-Z0-9]{1,12}", batch):
             raise ValueError("Invalid batch name")
-        before.extend(parse(page, batch, classes, expected))
+        count = expected[batch] if isinstance(expected, dict) else expected
+        before.extend(parse(page, batch, classes, count))
     with (root / "corrections.csv").open(encoding="utf-8-sig", newline="") as edits:
         after = apply_edits(before, csv.DictReader(edits))
     out.mkdir(exist_ok=True, parents=True)
@@ -117,6 +142,14 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--source", type=Path, default=Path("."))
     p.add_argument("--out", type=Path, default=Path("results"))
-    p.add_argument("--rows-per-page", type=int, default=12)
+    size = p.add_mutually_exclusive_group()
+    size.add_argument("--rows-per-page", type=int, default=12,
+                      help="Expected number of products on every page (default 12)")
+    size.add_argument("--page-rows", nargs="+", action="extend", metavar="PAGE=ROWS",
+                      help="Expected products for each page, for example A=12 B=8")
     args = p.parse_args()
-    run(args.source, args.out, args.rows_per_page)
+    try:
+        expected = page_counts(args.page_rows) if args.page_rows else args.rows_per_page
+        run(args.source, args.out, expected)
+    except ValueError as exc:
+        p.error(str(exc))

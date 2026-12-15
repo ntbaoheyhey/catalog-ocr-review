@@ -65,7 +65,20 @@ python3 review.py --source trial --out trial/export --rows-per-page 12
 
 ### Layout and limits
 
-Use one TSV per page, named `read-A.tsv`, `read-B.tsv` and so on. Each product must appear on one line with its code first, then its name, integer quantity and two-decimal USD unit price. Codes use two to eight uppercase letters, a hyphen and two to twelve digits. Set the expected row count per page to catch missing rows. Lines without a matching code are skipped, so always reconcile the result with the source. Tables with wrapped rows, varying page lengths or reordered fields need adaptation.
+Use one TSV per page, named `read-A.tsv`, `read-B.tsv` and so on. Each product must appear on one line with its code first, then its name, integer quantity and two-decimal USD unit price. Codes use two to eight uppercase letters, a hyphen and two to twelve digits. Set the expected row count per page to catch missing rows. Lines without a matching code are skipped, so always reconcile the result with the source. Tables with wrapped rows or reordered fields need adaptation.
+
+For pages of different lengths, count the products on each source image first.
+For example, a 25-row catalog might have 12 products on A, 12 on B and one on C.
+With those three TSV files in `trial/ocr`, run the following command.
+
+```sh
+python3 review.py --source trial --out checked-25 --page-rows A=12 B=12 C=1
+```
+
+Each ID matches the part after `read-` in a filename such as `read-C.tsv`.
+Use either `--page-rows` or `--rows-per-page`. The checker stops before writing
+if an ID is missing, extra or repeated, or if a count differs on any page.
+Use a fresh output directory so earlier exports cannot be mistaken for a new result.
 
 Edit `classes.json` for other categories. A missing or ambiguous label stops the export. To review new inputs, start with only the header in `corrections.csv`. Compare suspicious cells with the authorized source. Each edit needs a reason. Only quantity edits are supported. The minimum word score is the lowest Tesseract word confidence on that line. High scores can still hide errors.
 
@@ -76,6 +89,8 @@ For a small custom job, an indicative **USD 10** pilot covers up to 25 clear row
 [Describe a layout with fictional data](https://github.com/ntbaoheyhey/catalog-ocr-review/issues/new?template=layout.yml). Include the desired columns and a simple acceptance test. This is a public inquiry. Do not post client files, contact information, payment details or restricted data. A paid job requires separate agreement on scope, permission for AI processing, delivery and payment before work begins.
 
 ## Tiếng Việt
+
+Nếu số dòng khác nhau giữa các trang, đếm sản phẩm trên từng ảnh gốc. Ví dụ, với 25 dòng trên ba trang, dùng `--page-rows A=12 B=12 C=1`. Mã `C` tương ứng với tệp `read-C.tsv`. Công cụ dừng trước khi xuất nếu thiếu trang, thừa trang, lặp mã trang hoặc sai số dòng trên bất kỳ trang nào. Dùng thư mục đích mới cho mỗi lần chạy.
 
 [Mở bản đối soát](https://ntbaoheyhey.github.io/catalog-ocr-review/match.html#ocr-vi) để thử so sánh hai tệp CSV trên máy. Cả hai bảng đều dùng dữ liệu giả lập. Báo cáo chỉ dùng để rà soát. Công cụ không cập nhật dữ liệu cửa hàng.
 
