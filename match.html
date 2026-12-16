@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-mxQoORIIISksGxIWK6Wj9UXyaBw47Y7858g752pVUeE=' 'sha256-Fmp6DsAUXZES9ew/Q/zT9jEFlPS+XzFBThj3qkySQvY=' 'sha256-UNz7AdH3OvrOwB07hBqvSxKl/N6MhHVRfnq0nbS0FrA='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ymfVMGyY5ML0+vaOrfUbFlReH7H0oRo17qg2z3koF8o=' 'sha256-Qz+asExIpKG1pY6HkHXYAGnBsvtXwmebjKw3vQLpc/g=' 'sha256-aGXt99Mr0O2N58q7DJT6PChz99lWCgJTytj5K+UArSg='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Check a simple product CSV against supplier data in your browser. Compare prices, part numbers and capacity, with a downloadable review report.">
 <title>Catalog Match · Product CSV review</title>
@@ -54,18 +54,39 @@ footer{border-top:1px solid var(--line);padding-top:14px}footer p{margin:7px 0}f
 @media(max-width:870px){.inputs{grid-template-columns:1fr 1fr}.inputs .primary{grid-column:1/-1}.sub{font-size:15px}td,th{padding:10px}.bar{padding:14px}.stat{padding:12px}.stat small{font-size:12px}}
 @media(max-width:690px){main{padding:22px 0}.sub{font-size:14px}.inputs{grid-template-columns:1fr}.box{padding:13px}.results{padding:0}.stats{grid-template-columns:1fr 1fr}.tools .tag{display:none}.bar{gap:10px}.choices{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.choices button{padding:6px 4px;min-height:36px;font-size:12px}.bar input[type=search]{width:100%}.rowbtn{width:100%}.rowbtn button{flex:1;min-width:115px;font-size:13px;padding:9px 6px}.rowbtn #swap{flex-basis:100%}.stat b{font-size:27px}
  table,tbody,tr,td{display:block;width:100%}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px}tr{border-top:1px solid var(--line);padding:8px 15px}td{display:grid;grid-template-columns:34% minmax(0,1fr);padding:4px 0;gap:6px;border:0}td::before{content:attr(data-label);font-weight:600;font-size:12px;color:#5d716c;padding-top:2px}td:first-child{display:block;margin-bottom:3px}td:first-child:before{display:none}td:first-child span{display:inline;margin-left:8px}.paging{padding:12px}.paging div{width:100%;justify-content:space-between}.stamp{font-size:10px}.brand{gap:7px;font-size:16px}.brand svg{width:28px;height:28px}.tools{gap:6px}#lang{font-size:13px;padding:8px 9px;min-height:35px}}
+#auditGroup{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+#auditGroup strong{font-size:14px}#auditGroup .hint{margin-top:3px;overflow-wrap:anywhere}
+#auditGroup .rowbtn{gap:8px;flex-wrap:wrap}#auditGroup button{font-size:13px}
+#mathNote{padding:12px 16px;border-left:3px solid #458369;background:#e9f3ef;font-size:14px}
+#mathNote p{margin:0 0 5px}.mathNum{font-variant-numeric:tabular-nums}
+#mathNote button{margin:4px 12px 0 0}
+@media(max-width:520px){#auditGroup .rowbtn{width:100%}#auditGroup button{width:100%;min-height:42px}}
+#modes{display:flex;align-items:center;gap:3px;border:1px solid #cfddd6;width:fit-content;max-width:100%;border-radius:11px;padding:4px;background:#fff;margin-bottom:21px}
+#modes button{font-size:14px;min-height:39px;border:0;padding:8px 15px;background:transparent}
+#modes button[aria-pressed="true"]{background:#17483e;color:white}
+.inputs.solo{grid-template-columns:minmax(0,1fr) auto}
+#soloNote{max-width:780px}#soloNote code{font-weight:600}
+@media(max-width:690px){#modes{display:grid;width:100%;grid-template-columns:1fr 1fr;box-sizing:border-box}#modes button{padding:8px 4px;font-size:13px;line-height:1.22;height:100%}.inputs.solo{grid-template-columns:1fr}.inputs.solo .primary{width:100%;min-height:43px}}
 </style>
 </head><body>
 <header><nav><div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#184f42"/><path d="M8 9h16M8 15h6M8 21h4" stroke="#dcf1e9" stroke-width="2" stroke-linecap="round"/><path d="m16 20 3 3 6-8" stroke="#bbdb8d" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>Catalog Match</div><div class="tools"><span class="tag" data-t="local"></span><button id="lang"></button></div></nav></header>
-<main><div class="stamp" data-t="section"></div><h1 data-t="title"></h1><p class="sub" data-t="intro"></p>
+<main><div role="group" id="modes">
+<button id="twoMode" type="button" data-t="twoMode"></button>
+<button id="oneMode" type="button" data-t="oneMode"></button></div><div class="stamp" data-t="section"></div><h1 data-t="title"></h1><p class="sub" data-t="intro"></p>
 <section class="box">
 <div class="inputs">
 <label class="pick"><i>01</i><span class="mainlabel"><b data-t="supplier"></b><em id="chosenA"></em></span><input type="file" accept=".csv,text/csv" id="fileA"></label>
 <label class="pick"><i>02</i><span class="mainlabel"><b data-t="store"></b><em id="chosenB"></em></span><input type="file" accept=".csv,text/csv" id="fileB"></label>
+<button class="primary" id="auditFile" data-t="totalsCheck" hidden disabled></button>
 <button class="primary" id="compare" data-t="check" disabled></button>
 </div>
 <div class="links"><span class="hint" data-t="limits"></span><button class="linkbtn" id="getA" data-t="getA"></button><button class="linkbtn" id="getB" data-t="getB"></button></div>
-<details><summary data-t="help"></summary><p data-t="howA"></p><p data-t="howB"></p><p data-t="howC"></p><p data-t="howD"></p></details>
+<p class="hint" id="soloNote" data-t="soloNote" hidden></p>
+<details id="twoNotes"><summary data-t="help"></summary><p data-t="howA"></p><p data-t="howB"></p><p data-t="howCurrency"></p><p data-t="howC"></p><p data-t="howD"></p></details>
+<div id="auditGroup">
+<div><strong data-t="totalsTitle"></strong><p class="hint" data-t="totalsHelp"></p></div>
+<div class="rowbtn"><button id="tryTotals" data-t="totalsExample"></button></div>
+</div>
 <div id="error" class="notice" role="alert" hidden></div>
 </section>
 <div class="title"><h2 data-t="demo" id="heading"></h2><div class="rowbtn"><button id="swap" data-t="swap"></button><button id="reset" data-t="reset"></button><button class="primary" id="save" data-t="save"></button></div></div>
@@ -76,6 +97,8 @@ footer{border-top:1px solid var(--line);padding-top:14px}footer p{margin:7px 0}f
 <div class="stat"><b id="skips"></b><small data-t="skip"></small></div>
 </div>
 <p class="hint" id="proof" data-t="proof" hidden></p><p id="meta" class="meta" aria-live="polite"></p>
+<div id="mathNote" aria-live="polite" hidden><p id="mathRows"></p><p class="hint" data-t="arithmeticScope"></p>
+<button class="linkbtn" id="downloadMath" data-t="mathDownload"></button><button class="linkbtn" id="exportTest" data-t="saveCase" hidden></button></div>
 <section class="box results">
 <div class="bar"><div class="choices" role="group" id="choices">
 <button data-filter="all" data-t="all"></button><button data-filter="warn" data-t="flag"></button><button data-filter="good" data-t="pass"></button>
@@ -182,8 +205,83 @@ footer{border-top:1px solid var(--line);padding-top:14px}footer p{margin:7px 0}f
     const distinct = [...new Set(values.map(x => x.trim()).filter(Boolean))];
     return {value:distinct.join(' / '), conflict:distinct.length > 1};
   }
+  // quantity and unit_usd are scaled by 10^4. Keep all eight fractional places.
+  function reportedAmount(text) {
+    const m = /^(\d{1,24})(?:\.(\d{1,8}))?$/.exec(text.trim());
+    return m ? BigInt(m[1]) * 100000000n + BigInt((m[2] || '').padEnd(8, '0')) : null;
+  }
+  function showAmount(n) {
+    const digits = String(n % 100000000n).padStart(8,'0').replace(/0+$/,'');
+    return String(n / 100000000n) + '.' + digits.padEnd(2,'0');
+  }
+  // An omitted column keeps legacy same-currency comparisons. A blank cell is
+  // different: the file declared a column but did not supply the code for this row.
+  function currencyCode(value) {
+    if (value === undefined) return undefined;
+    const code = value.trim();
+    return /^[A-Za-z]{3}$/.test(code) ? code.toUpperCase() : null;
+  }
+  function priceContext(a, b, unit) {
+    const left = currencyCode(a.currency), right = currencyCode(b.currency);
+    if (left === null || right === null) return 'currencyInvalid';
+    if (unit === 'unit_usd' && left !== undefined && left !== 'USD') return 'currencyUnit';
+    const expected = unit === 'unit_usd' ? 'USD' : left;
+    return expected && right && expected !== right ? 'currencyConflict' : null;
+  }
+  function checkLine(row) {
+    const f=row.fields;
+    const quantity=amount(f.quantity), unit=amount(f.unit_usd);
+    const reported=reportedAmount(f.total_usd);
+    const result={line:String(row.line), sku:f.sku, ref:f.ref || '', title:f.name,
+      qty:f.quantity, unit:f.unit_usd, written:f.total_usd, currency:f.currency, computed:'', gap:'', kind:'pass'};
+    if ('currency' in f && currencyCode(f.currency) !== 'USD') result.kind='checkCurrency';
+    else if (quantity===null) result.kind='badCount';
+    else if (unit===null) result.kind='badUnit';
+    else {
+      const exact=quantity * unit;
+      result.computed=showAmount(exact);
+      if (reported===null) result.kind='badTotal';
+      else {
+        const gap=reported>exact ? reported-exact : exact-reported;
+        result.gap=showAmount(gap);
+        if (gap) result.kind=gap<1000000n ? 'checkRounding' : 'wrongTotal';
+      }
+    }
+    return result;
+  }
+  function amounts(master) {
+    for (const key of ['unit_usd','quantity','total_usd']) {
+      if (!master.header.includes(key)) {
+        throw Object.assign(new Error('required'),{reason:'required',at:1,field:key,role:'supplier'});
+      }
+    }
+    const result=[];
+    for (const rows of master.groups.values()) for (const row of rows) result.push(checkLine(row));
+    return result.sort((a,b)=>Number(a.line)-Number(b.line));
+  }
+  function lineFinding(item) {
+    const [field, expected] = {
+      badCount:['quantity',item.qty], badUnit:['unit_usd',item.unit],
+      checkCurrency:['currency',item.currency]
+    }[item.kind] || ['total_usd',item.written];
+    return {kind:item.kind,field,expected,actual:'',calculation:item};
+  }
+  function verifyTotals(input) {
+    const audit=amounts(prepare(input,'supplier'));
+    const checked=audit.map(z=>({sku:z.sku,title:z.title,sourceLines:z.line,calculation:z,
+      findings:z.kind==='pass' ? [] : [lineFinding(z)]}));
+    return {auditOnly:true,audit,checked,skipped:audit.filter(x=>!x.gap).length};
+  }
+  function lineReport(result) {
+    const out=[['supplier_line','sku','source_ref','quantity','unit_usd','reported_total_usd',
+      'calculated_total_usd','absolute_difference_usd','finding']];
+    for (const z of result.audit) out.push([z.line,z.sku,z.ref,z.qty,z.unit,z.written,z.computed,z.gap,z.kind]);
+    return csv(out);
+  }
   function inspect(supplier, shop) {
     const master = prepare(supplier, 'supplier'), store = prepare(shop, 'store');
+    const audit=master.header.includes('total_usd') ? amounts(master) : [];
+    const byLine=new Map(audit.map(z=>[z.line,z]));
     const keys = new Set([...master.groups.keys(), ...store.groups.keys()]);
     const compareQty = master.header.includes('quantity') && store.header.includes('qty');
     const checked = [];
@@ -204,8 +302,13 @@ footer{border-top:1px solid var(--line);padding-top:14px}footer p{margin:7px 0}f
         flag('unsupported', 'product_type', 'simple', b.product_type);
       } else {
         const x = amount(a[master.price]), y = amount(b.price);
+        const reason = priceContext(a,b,master.price);
+        if (reason) {
+          const declared = a.currency ?? (master.price === 'unit_usd' ? 'USD' : '');
+          flag(reason,'currency',declared,b.currency ?? '');
+        }
         if (x === null || y === null) flag('invalid', 'price', a[master.price], b.price);
-        else if (x !== y) flag('difference','price', a[master.price], b.price);
+        else if (!reason && x !== y) flag('difference','price', a[master.price], b.price);
         if (compareQty) {
           const expected = amount(a.quantity), actual = amount(b.qty);
           if (expected === null || actual === null) flag('invalidQty','qty',a.quantity,b.qty);
@@ -224,10 +327,17 @@ footer{border-top:1px solid var(--line);padding-top:14px}footer p{margin:7px 0}f
           else if (!b[field].trim() || ['no_selection','__empty__value__'].includes(b[field].trim().toLowerCase())) flag('blank', field);
         }
       }
+      for (const row of left) {
+        const z=byLine.get(String(row.line));
+        if (!z || z.kind==='pass') continue;
+        // A single matched row may already carry both codes. Keep each duplicate's own finding.
+        if (z.kind==='checkCurrency' && left.length===1 && record.findings.some(v=>v.field==='currency')) continue;
+        record.findings.push(lineFinding(z));
+      }
       checked.push(record);
     }
-    return {checked, supplier:master.included, store:store.included, skipped:store.skipped,
-      optional:['mpn','capacity'].filter(f=>master.header.includes(f)).concat(compareQty ? ['qty'] : [])};
+    return {checked, audit, supplier:master.included, store:store.included, skipped:store.skipped,
+      optional:['mpn','capacity'].filter(f=>master.header.includes(f)).concat(compareQty ? ['qty'] : [], master.header.includes('currency') || store.header.includes('currency') ? ['currency'] : [])};
   }
   function csv(rows) {
     function escape(value) {
@@ -238,15 +348,24 @@ footer{border-top:1px solid var(--line);padding-top:14px}footer p{margin:7px 0}f
     return '\uFEFF'+rows.map(row=>row.map(escape).join(',')).join('\r\n')+'\r\n';
   }
   function report(result) {
+    if (result.auditOnly) return lineReport(result);
     const lines = [['sku','supplier_line','store_line','source_ref','finding','field','supplier_value','store_value']];
     for (const r of result.checked) {
       const base = [r.sku,r.sourceLines,r.storeLines,r.ref];
       if (!r.findings.length) lines.push([...base,'pass','','','']);
-      for (const f of r.findings) lines.push([...base,f.kind,f.field,f.expected,f.actual]);
+      for (const f of r.findings) {
+        const z=f.calculation;
+        if (z) lines.push([z.sku,z.line,'',z.ref,z.kind,f.field,f.expected,'',z.computed]);
+        else lines.push([...base,f.kind,f.field,f.expected,f.actual]);
+      }
+    }
+    if (result.audit.length) {
+      lines[0].push('calculated_total_usd');
+      for (const line of lines) if (line.length===8) line.push('');
     }
     return csv(lines);
   }
-  return {inspect, csv, report, parse, maxSize, maxRows};
+  return {inspect, csv, report, parse, maxSize, maxRows, verifyTotals, lineReport};
 })();
 </script>
 <script id="demo">const sample = (() => {
@@ -286,9 +405,38 @@ footer{border-top:1px solid var(--line);padding-top:14px}footer p{margin:7px 0}f
 })();
 
 // The original reviewed export and a simulated store using the pre-review quantities.
+const lineSample = "﻿batch,row,sku,name,quantity,unit_usd,category,total_usd,min_word_score\r\nA,1,ART-4713,Graph paper,1,1.25,Stationery,13.75,38.7\r\nA,2,ART-4736,Cotton towel,10,3.40,Home,34.00,92.3\r\nA,3,ART-4759,USB reader,17,9.20,Electronics,156.40,91.6\r\nA,4,ART-4782,Desk pad,8,5.50,Stationery,44.00,90.2\r\nA,5,ART-4805,Cedar tray,3,17.30,Home,51.90,52.1\r\nA,6,ART-4828,Studio speaker,19,18.11,Electronics,344.09,87.4\r\nA,7,ART-4851,Project folder,45,38.50,Stationery,173.25,91.5\r\nA,8,ART-4874,Glass jar,0,7.04,Home,0.00,85.6\r\nA,9,ART-4897,Pocket camera,101,70.25,Electronics,7095.25,92.5\r\nA,10,ART-4920,Red marker,12,2.45,Stationery,29.40,93.0\r\nA,11,ART-4943,Tea cup,39,9.10,Home,354.90,73.9\r\nB,1,ART-4966,Phone stand,91,3.75,Electronics,341.25,91.2\r\nB,2,ART-4989,Spiral notebook,15,6.25,Stationery,93.75,85.2\r\nB,3,ART-5012,Steel hook,4,2.04,Home,8.16,90.9\r\nB,4,ART-5035,Travel mouse,65,11.95,Electronics,776.75,92.9\r\nB,5,ART-5058,Index tabs,7,4.23,Stationery,29.61,92.9\r\nB,6,ART-5081,Liquid soap,37,5.76,Home,213.12,92.1\r\nB,7,ART-5104,Audio cable,20,10.80,Electronics,216.00,92.9\r\nB,8,ART-5127,Ring binder,14,6.45,Stationery,90.30,91.1\r\nB,9,ART-5150,Milk jug,2,23.50,Home,47.00,92.8\r\nC,1,ART-5173,Laptop case,31,18.32,Electronics,567.92,36.4\r\nC,2,ART-5196,Blue pencil,26,1.32,Stationery,34.32,90.7\r\nC,3,ART-5219,Linen napkin,8,7.50,Home,60.00,87.1\r\nC,4,ART-5242,USB adapter,51,9.99,Electronics,509.49,92.4\r\nC,5,ART-5265,File folder,11,5.25,Stationery,,37.8\r\n";
 const ocrSample = {"supplier": "\ufeffbatch,row,sku,name,quantity,unit_usd,category,total_usd,min_word_score\r\nA,1,CAT-3501,Maple notebook,3,1.25,Stationery,3.75,92.3\r\nA,2,CAT-3514,Color tabs,34,5.50,Stationery,187.00,91.6\r\nA,3,CAT-3527,Glass jar,10,9.75,Home,97.50,90.8\r\nA,4,CAT-3540,Web camera,41,14.00,Electronics,574.00,90.5\r\nA,5,CAT-3553,Binder clips,17,18.25,Stationery,310.25,90.5\r\nA,6,CAT-3566,Wall hook,48,1.75,Home,84.00,92.2\r\nA,7,CAT-3579,Audio cable,24,6.00,Electronics,144.00,92.1\r\nA,8,CAT-3592,Graph paper,55,10.25,Stationery,563.75,92.6\r\nA,9,CAT-3605,Linen towel,31,14.50,Home,449.50,92.4\r\nA,10,CAT-3618,Soap dish,7,18.75,Home,131.25,92.4\r\nA,11,CAT-3631,Desk speaker,38,2.25,Electronics,85.50,90.1\r\nA,12,CAT-3644,Desk pad,14,6.50,Stationery,91.00,92.0\r\nB,1,CAT-3657,Water jug,45,10.75,Home,483.75,92.8\r\nB,2,CAT-3670,Laptop stand,21,15.00,Electronics,315.00,91.7\r\nB,3,CAT-3683,Paper folder,52,19.25,Stationery,1001.00,91.9\r\nB,4,CAT-3696,Ceramic tray,28,2.75,Home,77.00,89.0\r\nB,5,CAT-3709,Mouse pad,4,7.00,Electronics,28.00,92.2\r\nB,6,CAT-3722,Phone case,35,11.25,Electronics,393.75,91.4\r\nB,7,CAT-3735,Blue marker,11,15.50,Stationery,170.50,76.9\r\nB,8,CAT-3748,Cloth napkin,42,19.75,Home,829.50,92.6\r\nB,9,CAT-3761,Card reader,18,3.25,Electronics,58.50,93.1\r\nB,10,CAT-3774,Pencil case,49,7.50,Stationery,367.50,92.0\r\nB,11,CAT-3787,Tea cup,25,11.75,Home,293.75,91.0\r\nB,12,CAT-3800,USB hub,56,16.00,Electronics,896.00,92.5\r\n", "store": "\ufeffsku,store_view_code,product_type,name,price,qty,description,base_image\r\nCAT-3501,,simple,Maple notebook,1.25,3,Stationery / Maple notebook,/demo/CAT-3501.png\r\nCAT-3514,,simple,Color tabs,5.50,34,Stationery / Color tabs,/demo/CAT-3514.png\r\nCAT-3527,,simple,Glass jar,9.75,10,Home / Glass jar,/demo/CAT-3527.png\r\nCAT-3540,,simple,Web camera,14.00,41,Electronics / Web camera,/demo/CAT-3540.png\r\nCAT-3553,,simple,Binder clips,18.25,17,Stationery / Binder clips,/demo/CAT-3553.png\r\nCAT-3566,,simple,Wall hook,1.75,48,Home / Wall hook,/demo/CAT-3566.png\r\nCAT-3579,,simple,Audio cable,6.00,24,Electronics / Audio cable,/demo/CAT-3579.png\r\nCAT-3592,,simple,Graph paper,10.25,55,Stationery / Graph paper,/demo/CAT-3592.png\r\nCAT-3605,,simple,Linen towel,14.50,31,Home / Linen towel,/demo/CAT-3605.png\r\nCAT-3618,,simple,Soap dish,18.75,7,Home / Soap dish,/demo/CAT-3618.png\r\nCAT-3631,,simple,Desk speaker,2.25,38,Electronics / Desk speaker,/demo/CAT-3631.png\r\nCAT-3644,,simple,Desk pad,6.50,14,Stationery / Desk pad,/demo/CAT-3644.png\r\nCAT-3657,,simple,Water jug,10.75,45,Home / Water jug,/demo/CAT-3657.png\r\nCAT-3670,,simple,Laptop stand,15.00,21,Electronics / Laptop stand,/demo/CAT-3670.png\r\nCAT-3683,,simple,Paper folder,19.25,52,Stationery / Paper folder,/demo/CAT-3683.png\r\nCAT-3696,,simple,Ceramic tray,2.75,28,Home / Ceramic tray,/demo/CAT-3696.png\r\nCAT-3709,,simple,Mouse pad,7.00,4,Electronics / Mouse pad,/demo/CAT-3709.png\r\nCAT-3722,,simple,Phone case,11.25,35,Electronics / Phone case,/demo/CAT-3722.png\r\nCAT-3735,,simple,Blue marker,15.50,1,Stationery / Blue marker,/demo/CAT-3735.png\r\nCAT-3748,,simple,Cloth napkin,19.75,42,Home / Cloth napkin,/demo/CAT-3748.png\r\nCAT-3761,,simple,Card reader,3.25,18,Electronics / Card reader,/demo/CAT-3761.png\r\nCAT-3774,,simple,Pencil case,7.50,49,Stationery / Pencil case,/demo/CAT-3774.png\r\nCAT-3787,,simple,Tea cup,11.75,25,Home / Tea cup,/demo/CAT-3787.png\r\nCAT-3800,,simple,USB hub,16.00,56,Electronics / USB hub,/demo/CAT-3800.png\r\n"};
 </script>
 <script id="ui">const words = {
+  totalsTitle:['Check USD line totals','Kiểm tra thành tiền USD'],
+  totalsHelp:['Use the first file only. Include sku, name, quantity, unit_usd and total_usd.','Chỉ cần tệp đầu tiên có sku, name, quantity, unit_usd và total_usd.'],
+  totalsExample:['Try 25 sample rows','Thử mẫu 25 dòng'],
+  totalsCheck:['Check totals','Kiểm tra thành tiền'],
+  twoMode:['Compare two files','So sánh hai tệp'],oneMode:['Check totals','Soát thành tiền'],
+  soloTitle:['Check each line total','Soát thành tiền từng dòng'],
+  soloIntro:['Check quantities, USD unit prices and reported totals in one CSV. Locate errors before importing the file.','Kiểm tra số lượng, đơn giá và thành tiền USD trong một tệp CSV. Tìm dòng cần sửa trước khi nhập liệu.'],
+  soloPick:['Choose a CSV file','Chọn tệp CSV'],
+  soloNote:['Include sku, name, quantity, unit_usd and total_usd. Use a decimal point and nonnegative values. Up to four decimal places per factor and eight for the total.','Cần các cột sku, name, quantity, unit_usd và total_usd. Dùng số không âm, dấu chấm thập phân, tối đa 4 chữ số lẻ cho mỗi thừa số và 8 cho thành tiền.'],
+  soloStart:['Ready to check line totals','Sẵn sàng kiểm tra thành tiền'],
+  soloReset:['Show 25-row example','Xem lại mẫu 25 dòng'],
+  reportLines:['Download all rows ↓','Tải tất cả các dòng ↓'],
+  rowsChecked:['Source rows','Dòng nguồn'],unpriced:['No comparison','Chưa đối chiếu'],
+  factors:['Qty × Unit (USD)','SL × Đơn giá (USD)'],inputTotal:['Reported (USD)','Đã ghi (USD)'],
+  expectedTotal:['Calculated (USD)','Tính lại (USD)'],
+  currencyInvalid:['Check the three-letter currency code','Kiểm tra mã tiền tệ ba chữ cái'],
+  currencyUnit:['Source currency conflicts with unit_usd','Tiền tệ nguồn khác với unit_usd'],
+  currencyConflict:['Different currencies. Prices not compared.','Khác tiền tệ. Chưa so sánh giá.'],
+  howCurrency:['Optional currency column · Use a three-letter code such as USD or VND. unit_usd implies USD. If a column is absent, confirm both prices use the same currency. This tool never converts money.','Cột currency là tùy chọn. Dùng mã ba chữ cái như USD hoặc VND. Cột unit_usd luôn tính theo USD. Khi thiếu cột tiền tệ, hãy xác nhận hai giá dùng chung đơn vị. Công cụ không quy đổi tiền.'],
+  checkCurrency:['Check currency','Kiểm tra tiền tệ'],badCount:['Invalid quantity','Kiểm tra số lượng'],
+  badUnit:['Invalid unit price','Kiểm tra đơn giá'],badTotal:['Missing or invalid total','Thành tiền thiếu hoặc sai định dạng'],
+  wrongTotal:['Total differs','Lệch thành tiền'],checkRounding:['Check rounding','Kiểm tra làm tròn'],
+  savedExample:['Sample · Three intentional edits','Mẫu thử · Ba thay đổi giả lập'],
+  actualLines:['Source totals','Thành tiền từng dòng'],
+  mathDownload:['Download line checks ↓','Tải kết quả tính từng dòng ↓'],
+  saveCase:['Download the 25-row input ↓','Tải mẫu 25 dòng ↓'],
+  arithmeticScope:['Exact quantity × unit price, before tax, fees and discounts. Review rounding separately. Matching amounts cannot confirm the source image or that the item is correct.','Nhân chính xác số lượng với đơn giá trước thuế, phí và chiết khấu. Kiểm tra riêng cách làm tròn. Số khớp vẫn cần đối chiếu với ảnh gốc và mã hàng.'],
+  noMath:['Choose a supplier file for a one-file check, or both files for comparison.','Chọn tệp nguồn để kiểm tra thành tiền hoặc chọn cả hai tệp để đối soát.'],
   local:['Runs on your device','Chạy trên máy của bạn'],
   section:['Catalog OCR Review  /  CSV','Catalog OCR Review  /  CSV'],
   title:['Check a product catalog','Đối soát danh mục sản phẩm'],
@@ -331,7 +479,7 @@ const ocrSample = {"supplier": "\ufeffbatch,row,sku,name,quantity,unit_usd,categ
 };
 const $ = id => document.getElementById(id);
 let vi = location.hash.endsWith('vi') || (location.protocol === 'file:' && !location.hash.endsWith('en'));
-let demo = sample;
+let demo = sample, singleMode=false;
 const tr = k => words[k][Number(vi)];
 const cols = ['product','column','supplierCol','storeCol','finding'];
 let current = null, issue = null, mode = 'all', offset = 0, sequence = 0, running = false, isDemo = true;
@@ -342,10 +490,30 @@ function note(el, text, cls = '') {
 }
 function addRow(r,f) {
   const row = $('list').insertRow();
-  const cell = cols.map(k => { const td = row.insertCell(); td.dataset.label=tr(k); return td; });
+  const fields = current.auditOnly ? ['product','factors','inputTotal','expectedTotal','finding'] : cols;
+  const cell = fields.map(k => { const td = row.insertCell(); td.dataset.label=tr(k); return td; });
   note(cell[0],r.sku,'sku');
   note(cell[0],r.title,'tagline');
+  if (current.auditOnly) {
+    const z=r.calculation;
+    note(cell[0],(vi?'Dòng ':'Line ')+z.line,'tagline');
+    cell[1].textContent=(z.qty||'—')+' × '+(z.unit||'—');
+    cell[2].textContent=z.written||'—';
+    cell[3].textContent=z.computed||'—';
+    note(cell[4],tr(z.kind),f ? 'warn':'good');
+    if (z.gap && z.kind!=='pass') note(cell[4],(vi?'Lệch ':'Difference ')+z.gap+' USD','tagline');
+    return;
+  }
   cell[1].textContent=f?.field || '—';
+  if (f?.calculation) {
+    const z=f.calculation;
+    note(cell[2],f.expected||'—','pair');
+    note(cell[2],(vi?'Dòng ':'Line ')+z.line,'tagline');
+    cell[3].textContent='—';
+    note(cell[4],tr(z.kind),'warn');
+    if (z.computed) note(cell[4],tr('expectedTotal')+' '+z.computed,'tagline');
+    return;
+  }
   for (const [i,lines,value] of [[2,r.sourceLines,f?.expected],[3,r.storeLines,f?.actual]]) {
     note(cell[i],value || '—','pair');
     if (lines) note(cell[i],(vi?'Dòng ':'Line ')+lines,'tagline');
@@ -372,17 +540,30 @@ function showRows() {
 }
 function paint() {
   document.documentElement.lang=vi?'vi':'en';
-  document.title=tr('title')+' · Catalog Match';
+  document.title=tr(singleMode?'soloTitle':'title')+' · Catalog Match';
   for(const n of document.querySelectorAll('[data-t]')) n.textContent=tr(n.dataset.t);
+  $('oneMode').setAttribute('aria-pressed',String(singleMode));
+  $('twoMode').setAttribute('aria-pressed',String(!singleMode));
+  document.querySelector('.inputs').classList.toggle('solo',singleMode);
+  $('fileB').closest('label').hidden=singleMode;
+  for (const id of ['getA','getB','compare','swap','twoNotes','auditGroup']) $(id).hidden=singleMode;
+  for (const id of ['soloNote','auditFile']) $(id).hidden=!singleMode;
+  if (singleMode) {
+    document.querySelector('[data-t="title"]').textContent=tr('soloTitle');
+    document.querySelector('[data-t="intro"]').textContent=tr('soloIntro');
+    document.querySelector('[data-t="supplier"]').textContent=tr('soloPick');
+    $('reset').textContent=tr('soloReset');
+    $('save').textContent=tr('reportLines');
+    $('auditFile').textContent=tr(running?'busy':'totalsCheck');
+  }
   $('lang').textContent=vi?'English':'Tiếng Việt';
   $('find').placeholder=tr('search'); $('find').setAttribute('aria-label',tr('search'));
-  $('chosenA').textContent=$('fileA').files[0]?.name || 'sku, name, price, mpn…';
+  $('chosenA').textContent=$('fileA').files[0]?.name || (singleMode ? 'quantity × unit_usd → total_usd' : 'sku, name, price, mpn…');
   $('chosenB').textContent=$('fileB').files[0]?.name || 'sku, name, price, description…';
   $('compare').disabled=running || !$('fileA').files[0] || !$('fileB').files[0];
   $('compare').textContent=tr(running?'busy':'check');
   $('heading').textContent=tr(current ? (isDemo ? (demo===sample?'demo':'old') : 'ready') : 'waiting');
   $('swap').textContent=tr(demo===sample?'swap':'back');
-  $('proof').hidden=!isDemo || demo!==ocrSample;
   $('save').disabled=!current;
   $('error').hidden=!issue;
   if(issue) $('error').textContent=[issue.role ? tr(issue.role+'Col') : '',issue.at?(vi?'dòng ':'line ')+issue.at:'', tr(issue.reason in words ? issue.reason : 'read'),issue.field].filter(Boolean).join(' · ');
@@ -391,10 +572,26 @@ function paint() {
   const flagged=current?.checked.filter(r=>r.findings.length).length||0;
   const count=current?.checked.reduce((n,r)=>n+r.findings.length,0)||0;
   for(const [id,n]of Object.entries({total,issues:flagged,clear:total-flagged,skips:current?.skipped})) $(id).textContent=current ? n : '—';
-  if (current) {
+  if (current && !current.auditOnly) {
     const fields=['name','price',...current.optional].join(', ');
     $('meta').textContent=vi ? current.supplier+' dòng nguồn · '+current.store+' dòng mặc định · '+count+' cảnh báo · So sánh '+fields : current.supplier+' supplier rows · '+current.store+' default rows · '+count+' findings · Comparing '+fields;
   }
+  const audit=current?.audit||[], single=singleMode;
+  $('auditFile').disabled=running || !$('fileA').files[0];
+  $('proof').hidden=single || !isDemo || demo!==ocrSample;
+  if (single) {
+    $('heading').textContent=tr(current ? (isDemo?'savedExample':'actualLines') : 'soloStart');
+    $('meta').textContent=vi?'Chỉ kiểm tra tệp nguồn. Mỗi dòng được tính riêng, kể cả mã lặp.':'Checking the first file only. Repeated SKUs are checked line by line.';
+    document.querySelector('[data-t="keys"]').textContent=tr('rowsChecked');
+    document.querySelector('[data-t="skip"]').textContent=tr('unpriced');
+  } else if (!current) $('heading').textContent=tr('noMath');
+  const columnLabels=single?['product','factors','inputTotal','expectedTotal','finding']:cols;
+  document.querySelectorAll('thead th').forEach((el,i)=>{el.textContent=tr(columnLabels[i]);});
+  $('mathNote').hidden=!audit.length;
+  $('downloadMath').hidden=single;
+  $('exportTest').hidden=!(single && isDemo);
+  const mismatches=audit.filter(z=>z.kind!=='pass').length;
+  $('mathRows').textContent=!audit.length?'':vi?'Thành tiền khớp ở '+(audit.length-mismatches)+'/'+audit.length+' dòng. Cần kiểm tra '+mismatches+' dòng.':'Totals match on '+(audit.length-mismatches)+' of '+audit.length+' rows. Review '+mismatches+'.';
   document.querySelector('.results').hidden=!current;
   showRows();
 }
@@ -403,7 +600,7 @@ function invalidate() {
   mode='all';offset=0;$('find').value='';
 }
 function reset(source = sample) {
-  demo = source;
+  demo = source; singleMode=false;
   invalidate();
   $('fileA').value='';$('fileB').value='';
   current=catalog.inspect(demo.supplier,demo.store);
@@ -434,15 +631,50 @@ function download(text,name){
 }
 $('getA').onclick=()=>download(demo.supplier,'sample-supplier.csv');
 $('getB').onclick=()=>download(demo.store,'sample-store.csv');
-$('save').onclick=()=>{ if (current) download(catalog.report(current),isDemo?'sample-review.csv':'catalog-review.csv'); };
+$('save').onclick=()=>{
+  if (!current) return;
+  const filename=current.auditOnly?'totals.csv':'review.csv';
+  download(catalog.report(current),(isDemo?'sample-':'catalog-')+filename);
+};
+$('downloadMath').onclick=()=>{if (current?.audit.length) download(catalog.lineReport(current),isDemo?'sample-totals.csv':'catalog-totals.csv');};
+$('exportTest').onclick=()=>download(lineSample,'example-25.csv');
+function showExample() {
+  singleMode=true; invalidate();
+  $('fileA').value=''; $('fileB').value='';
+  current=catalog.verifyTotals(lineSample);
+  isDemo=true;mode='warn';paint();
+}
+$('tryTotals').onclick=showExample;
+$('auditFile').onclick=async()=>{
+  const f=$('fileA').files[0];
+  if(!f)return;
+  invalidate();const n=sequence;running=true;paint();
+  try {
+    const input=await loadFile(f,'supplier');
+    if (n===sequence) current=catalog.verifyTotals(input);
+  } catch(e) { if (n===sequence)issue=e; }
+  finally { if(n===sequence){running=false;paint();} }
+};
 for(const id of ['fileA','fileB']) $(id).onchange=()=>{invalidate();paint();};
 $('lang').onclick=()=>{vi=!vi;paint();};
-$('reset').onclick=()=>reset();
+function setMode(solo) {
+  if (singleMode===solo) return;
+  if (isDemo) {
+    if (solo) showExample(); else reset();
+    return;
+  }
+  singleMode=solo;
+  invalidate();paint();
+}
+$('oneMode').onclick=()=>setMode(true);
+$('twoMode').onclick=()=>setMode(false);
+$('reset').onclick=()=>singleMode?showExample():reset();
 $('swap').onclick=()=>reset(demo===sample ? ocrSample : sample);
 $('find').oninput=()=>{offset=0;showRows();};
 for(const el of document.querySelectorAll('[data-filter]'))el.onclick=()=>{mode=el.dataset.filter;offset=0;showRows();};
 $('prev').onclick=()=>{offset=Math.max(0,offset-block);showRows();};
 $('next').onclick=()=>{offset+=block;showRows();};
-reset(location.hash.startsWith('#ocr') ? ocrSample : sample);
+if (location.hash.startsWith('#totals') || (!location.hash && location.pathname.endsWith('/Kiem-tra-thanh-tien.html'))) showExample();
+else reset(location.hash.startsWith('#ocr') ? ocrSample : sample);
 </script>
 </body></html>

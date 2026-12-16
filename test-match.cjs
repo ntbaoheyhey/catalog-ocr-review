@@ -86,3 +86,130 @@ test('quantity checks run only when both inputs supply the fields',()=>{
  assert.deepEqual(codes(a,b.replace('0.5000','unknown')),['invalidQty:qty']);
  assert.deepEqual(codes(a,b.replace('0.5000','0')),['difference:qty']);
 });
+
+test('totals mode checks the three intentional edits in the 25-row example',()=>{
+ const sample=Function(load('engine')+'\n'+load('demo')+'\nreturn lineSample;')();
+ const checked=c.verifyTotals(sample);
+ assert.equal(checked.checked.length,25);
+ assert.deepEqual(checked.audit.filter(x=>x.kind!=='pass').map(r=>[r.line,r.sku,r.kind]),
+  [['2','ART-4713','wrongTotal'],['8','ART-4851','wrongTotal'],['26','ART-5265','badTotal']]);
+ assert.equal(checked.skipped,1);
+ const csv=c.parse(c.report(checked));
+ assert.equal(csv.rows.length,25);
+ assert.deepEqual([csv.rows[0].fields.calculated_total_usd,csv.rows[0].fields.absolute_difference_usd],['1.25','12.50']);
+ assert.equal(csv.rows[6].fields.calculated_total_usd,'1732.50');
+ assert.equal(csv.rows[7].fields.calculated_total_usd,'0.00');
+});
+const one=(q,p,fee,iso='USD')=>'sku,name,quantity,unit_usd,total_usd,currency\r\nAX,Alpha,'+[q,p,fee,iso].join(',');
+const checkOne=(...args)=>c.verifyTotals(one(...args)).audit[0];
+test('fixed-point products are exact at eight fractional places and near the width limit',()=>{
+ assert.equal(checkOne('0.0001','0.0001','0.00000001').kind,'pass');
+ assert.equal(checkOne('0.1','0.2','0.0200').kind,'pass');
+ assert.equal(checkOne('0.003','2','0.01').kind,'checkRounding');
+ assert.equal(checkOne('0.003','2','0.006').kind,'pass');
+ assert.equal(checkOne('3','33.33','100.00').kind,'wrongTotal');
+ assert.equal(checkOne('0','250.5','0.0000').kind,'pass');
+ assert.equal(checkOne('999999999999.9999','999999999999.9999','999999999999999800000000.00000001').kind,'pass');
+});
+test('invalid fields, missing columns and other currencies are never interpreted as zero',()=>{
+ for(const x of ['-2','+0.00','2e3','1,25','4.12345','', '10kg','USD10']) {
+  const v=x.includes(',')?'"'+x+'"':x;
+  assert.equal(checkOne(v,'2','0').kind,'badCount');
+  assert.equal(checkOne('1',v,'0').kind,'badUnit');
+ }
+ for (const bad of ['0.000000001','0x12','-1','', '1234567890123456789012345'])assert.equal(checkOne('0','0',bad).kind,'badTotal');
+ for (const money of ['','vnd','EUR'])assert.equal(checkOne('1','10','10',money).kind,'checkCurrency');
+ assert.equal(checkOne('1.0000','10','10.000',' usd ').kind,'pass');
+ assert.throws(()=>c.verifyTotals(left),e=>e.reason==='required'&&e.field==='unit_usd');
+ assert.throws(()=>c.inspect('sku,name,price,total_usd\nAX,A,1,1',right),e=>e.reason==='required'&&e.field==='unit_usd');
+});
+test('a wrong source total is visible even if store and supplier agree on price and quantity',()=>{
+ const master=one('11','15.50','15.50');
+ const shop='sku,name,qty,price,description,base_image\nAX,Alpha,11,15.50,D,/a.jpg';
+ const x=c.inspect(master,shop);
+ assert.deepEqual(codes(master,shop),['wrongTotal:total_usd']);
+ const row=c.parse(c.report(x)).rows[0].fields;
+ assert.deepEqual([row.supplier_line,row.supplier_value,row.store_line,row.store_value,row.calculated_total_usd],['2','15.50','','','170.50']);
+ assert.deepEqual(codes(one('11','15.50','170.50'),shop),[]);
+ assert.equal(c.parse(c.report(c.inspect(left,right))).header.length,8);
+ assert.equal(c.parse(c.lineReport(x)).rows[0].fields.absolute_difference_usd,'155.00');
+});
+test('source arithmetic never merges repeated products or loses multi-line references',()=>{
+ const rows='sku,name,quantity,unit_usd,total_usd,ref\nAX,"Al\npha",1,2,2,first\nBX,Bravo,1,3,3,second\nAX,Alpha,2,2,3,third';
+ const r=c.verifyTotals(rows);
+ assert.deepEqual(r.audit.map(x=>[x.sku,x.line,x.kind]),[['AX','2','pass'],['BX','4','pass'],['AX','5','wrongTotal']]);
+ const compare=c.inspect(rows,right);
+ assert.deepEqual(compare.checked[0].findings.map(x=>x.kind),['duplicate','wrongTotal']);
+ const m=c.parse(c.report(compare)).rows[1].fields;
+ assert.equal(m.supplier_line,'5');
+ assert.equal(m.source_ref,'third');
+ assert.equal(m.calculated_total_usd,'4.00');
+});
+test('the standalone export escapes formulas in all original text fields',()=>{
+ const z=c.verifyTotals('sku,name,quantity,unit_usd,total_usd,ref\n=1+1,N,4,=40+2,@hello,-2');
+ const f=c.parse(c.lineReport(z)).rows[0].fields;
+ assert.deepEqual([f.sku,f.unit_usd,f.source_ref,f.reported_total_usd,f.calculated_total_usd],["'=1+1","'=40+2","'-2","'@hello",'']);
+});
+
+const moneyPair=(src,shop,unit='unit_usd',a='15.5',b='15.50')=>[
+  c.csv([['sku','name',unit,...(src==null?[]:['currency'])],['P-07','Pen',a,...(src==null?[]:[src])]]),
+  c.csv([['sku','name','price','description','base_image',...(shop==null?[]:['currency'])],
+    ['P-07','Pen',b,'Sample','x.jpg',...(shop==null?[]:[shop])]])
+];
+test('equal digits with different declared currencies are flagged, including implicit unit_usd',()=>{
+  for(const [a,b,k] of [['USD','VND','unit_usd'],[null,'EUR','unit_usd'],['eur','GBP','price']]){
+    const [x,y]=moneyPair(a,b,k);
+    assert.deepEqual(codes(x,y),['currencyConflict:currency']);
+    const fields=c.parse(c.report(c.inspect(x,y))).rows[0].fields;
+    assert.equal(fields.supplier_value,a===null?'USD':a);
+    assert.equal(fields.store_value,b);
+  }
+});
+test('never report a numerical price difference across two currencies',()=>{
+  const [x,y]=moneyPair('USD','EUR','price','15.5','18000');
+  assert.deepEqual(codes(x,y),['currencyConflict:currency']);
+  assert.deepEqual(codes(x,y.replace('Pen','Pencil')),['currencyConflict:currency','difference:name']);
+  assert.deepEqual(codes(...moneyPair('vnd',' VND ','price','16.9','15')),['difference:price']);
+});
+test('blank or malformed declarations are flagged and the USD field cannot be relabeled',()=>{
+  for(const val of ['', 'EURO', 'US$', 'uſd', '=10+1', '€', ' USD VND ']){
+    assert.deepEqual(codes(...moneyPair('USD',val)),['currencyInvalid:currency']);
+    assert.deepEqual(codes(...moneyPair(val,'USD')),['currencyInvalid:currency']);
+  }
+  assert.deepEqual(codes(...moneyPair('EUR','EUR')),['currencyUnit:currency']);
+  assert.equal(checkOne('1','3','3','uſd').kind,'checkCurrency');
+});
+test('legacy files without a currency column use the original numeric comparison',()=>{
+  for(const row of [[null,null,'price'],['usd',null,'unit_usd'],[null,'usd','unit_usd'],[' eur ','EUR','price']])
+    assert.deepEqual(codes(...moneyPair(...row)),[]);
+  assert.deepEqual(codes(...moneyPair(null,null,'price','17','19')),['difference:price']);
+});
+test('the field and value in the two-file report identify the invalid input',()=>{
+  for(const [a,b,v,field,input] of [['none','2','6','quantity','none'],['3','bad','6','unit_usd','bad'],['3','2','bad','total_usd','bad']]){
+    const result=c.inspect(one(a,b,v),right);
+    const found=c.parse(c.report(result)).rows.map(r=>r.fields).find(f=>/^bad/.test(f.finding));
+    assert.equal(found.field,field);assert.equal(found.supplier_value,input);
+    assert.equal(found.store_line,'');assert.equal(found.supplier_line,'2');
+  }
+});
+test('currency conflicts are independent from source arithmetic, with safe CSV output',()=>{
+  const store='sku,name,price,description,base_image,currency\nAX,Alpha,15.50,Test,/file.png,=1+1';
+  const r=c.inspect(one('11','15.50','15.50'),store);
+  assert.deepEqual(r.checked[0].findings.map(v=>v.kind),['currencyInvalid','wrongTotal']);
+  const rows=c.parse(c.report(r)).rows.map(v=>v.fields);
+  assert.equal(rows[0].store_value,"'=1+1");assert.equal(rows[1].calculated_total_usd,'170.50');
+  assert.equal(rows[0].calculated_total_usd,'');
+});
+test('a repeated SKU retains currency findings for each original source line',()=>{
+  const src='sku,name,quantity,unit_usd,total_usd,currency\nAX,Alpha,3,2,6,EUR\nAX,Alpha,4,3,12,GBP';
+  const result=c.inspect(src,right);
+  const warnings=c.parse(c.report(result)).rows.map(v=>v.fields).filter(x=>x.field==='currency');
+  assert.deepEqual(warnings.map(v=>[v.supplier_line,v.supplier_value]),[['2','EUR'],['3','GBP']]);
+  assert.equal(result.audit.filter(x=>x.kind==='checkCurrency').length,2);
+});
+test('a single source currency error produces only one finding and keeps the other fields',()=>{
+  const src=one('5','18.12','90.60','EUR');
+  const result=c.inspect(src,right);
+  assert.deepEqual(result.checked[0].findings.map(q=>q.kind),['currencyUnit']);
+  assert.equal(result.audit[0].kind,'checkCurrency');
+});

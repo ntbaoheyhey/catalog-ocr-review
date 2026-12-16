@@ -59,6 +59,34 @@ The report is for human review only. It does not verify image contents,
 manufacturer claims or import compatibility. Test it with Node 22 or newer
 using `node --test test-match.cjs`.
 
+If either file includes a `currency` column, use a three-letter code per row.
+Case and surrounding spaces are ignored. A blank or malformed code needs
+review. A supplier's `unit_usd` column implies USD. If codes conflict, the
+tool flags the codes and skips the numerical price difference. It still
+checks quantity and product fields. Without a column, verify the currency
+yourself. No currency conversion or validation against a registry is provided.
+
+## Check USD line totals
+
+[Open the 25-row test](https://ntbaoheyhey.github.io/catalog-ocr-review/match.html#totals-en). Two entries have deliberate
+digit or decimal errors and one has a missing total. Download the example
+and its report, then try the reviewed catalog to see the clean result.
+
+Use a single UTF-8 CSV with `sku`, `name`, `quantity`, `unit_usd` and
+`total_usd`. If a `currency` column exists, its value must be USD. Use
+nonnegative decimal numbers with a decimal point. The factors take up to
+12 whole-number digits and four fractional digits each. Products retain
+up to eight fractional digits. A mismatch below one cent is flagged for a
+rounding check. Nothing is rounded or corrected automatically.
+
+Use gross line amounts before tax, fees and discounts. Each row is checked
+separately, even when SKUs repeat. This checks the arithmetic only. If
+quantity and total both contain consistent errors, compare against the
+source document. The two-file comparison also runs this check when the
+supplier includes `total_usd`. It then adds a `calculated_total_usd`
+column to the report. For a calculation error, the store value stays
+empty and the source line identifies the record to check.
+
 ## Run locally
 
 Python 3.9 or newer is enough to use the supplied TSV files. From the project directory run the tests, then write fresh outputs to a separate folder.
@@ -104,6 +132,19 @@ For a small custom job, an indicative **USD 10** pilot covers up to 25 clear row
 [Describe a layout with fictional data](https://github.com/ntbaoheyhey/catalog-ocr-review/issues/new?template=layout.yml). Include the desired columns and a simple acceptance test. This is a public inquiry. Do not post client files, contact information, payment details or restricted data. A paid job requires separate agreement on scope, permission for AI processing, delivery and payment before work begins.
 
 ## Tiếng Việt
+
+[Mở ví dụ kiểm tra thành tiền USD](https://ntbaoheyhey.github.io/catalog-ocr-review/match.html#totals-vi). Dùng một tệp CSV có
+các cột `sku`, `name`, `quantity`, `unit_usd` và `total_usd`. Nếu có cột
+`currency`, ghi USD. Hai thừa số có tối đa 12 chữ số phần nguyên và bốn
+chữ số thập phân. Tích được giữ chính xác tới tám chữ số thập phân. Chênh
+lệch dưới một xu được đánh dấu để kiểm tra cách làm tròn. Dùng thành tiền
+trước thuế, phí và chiết khấu. Các dòng trùng mã vẫn được kiểm tra riêng.
+Kết quả khớp phép nhân vẫn cần đối chiếu với tài liệu gốc.
+
+Khi so sánh hai tệp, cột `currency` dùng mã ba chữ cái, ví dụ USD hoặc VND.
+Nếu hai bên khác tiền tệ, công cụ báo dòng cần kiểm tra và bỏ qua phép so
+sánh giá. Tên, số lượng và thuộc tính sản phẩm vẫn được đối chiếu. Nếu
+thiếu cột tiền tệ, hãy tự kiểm tra đơn vị. Công cụ không quy đổi tiền.
 
 Nếu số dòng khác nhau giữa các trang, đếm sản phẩm trên từng ảnh gốc. Ví dụ, với 25 dòng trên ba trang, dùng `--page-rows A=12 B=12 C=1`. Mã `C` tương ứng với tệp `read-C.tsv`. Công cụ dừng trước khi xuất nếu thiếu trang, thừa trang, lặp mã trang hoặc sai số dòng trên bất kỳ trang nào. Dùng thư mục đích mới cho mỗi lần chạy.
 
