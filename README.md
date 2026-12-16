@@ -32,6 +32,8 @@ Recognition depends on the layout and scan quality.
 
 ## Compare the reviewed CSV with a store export
 
+[Try eight Magento 2 products](https://github.com/ntbaoheyhey/catalog-ocr-review/tree/main/examples/magento2) with fictional supplier and store CSVs. Find six discrepancies, then compare against the reviewed file. The example covers price, stock quantity, two custom attributes, description and image path. It skips two translated rows.
+
 Open [Catalog Match](https://ntbaoheyhey.github.io/catalog-ocr-review/match.html#ocr-en)
 or save [match.html](match.html) and open it offline. The OCR example compares
 the 24 corrected rows with a simulated store that kept the old quantities.
@@ -147,6 +149,8 @@ sánh giá. Tên, số lượng và thuộc tính sản phẩm vẫn được đ
 thiếu cột tiền tệ, hãy tự kiểm tra đơn vị. Công cụ không quy đổi tiền.
 
 Nếu số dòng khác nhau giữa các trang, đếm sản phẩm trên từng ảnh gốc. Ví dụ, với 25 dòng trên ba trang, dùng `--page-rows A=12 B=12 C=1`. Mã `C` tương ứng với tệp `read-C.tsv`. Công cụ dừng trước khi xuất nếu thiếu trang, thừa trang, lặp mã trang hoặc sai số dòng trên bất kỳ trang nào. Dùng thư mục đích mới cho mỗi lần chạy.
+
+[Thử tám sản phẩm với cột xuất của Magento 2](https://github.com/ntbaoheyhey/catalog-ocr-review/tree/main/examples/magento2). Dùng ba tệp CSV giả lập để tìm sáu lỗi rồi đối chiếu lại sau khi sửa.
 
 [Mở bản đối soát](https://ntbaoheyhey.github.io/catalog-ocr-review/match.html#ocr-vi) để thử so sánh hai tệp CSV trên máy. Cả hai bảng đều dùng dữ liệu giả lập. Báo cáo chỉ dùng để rà soát. Công cụ không cập nhật dữ liệu cửa hàng.
 

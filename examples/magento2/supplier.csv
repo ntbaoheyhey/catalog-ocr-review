@@ -1,0 +1,9 @@
+sku,name,price,quantity,mpn,capacity,ref
+000037,"Travel drive, blue",64.95,11,0037-B,1 TB,example-1
+DR-41,Thẻ nhớ SD,15.50,11,00041,64 GB,example-2
+DR-42,Camera card,27.50,4,0042-A,128 GB,example-3
+DR-43,USB-C flash drive,12.00,8,043-01,32 GB,example-4
+DR-44,Pocket drive,49.25,2,P-044,500 GB,example-5
+DR-45,Mini SSD,125.00,3,A-045,2 TB,example-6
+DR-46,"Card ""Pro"", red",19.90,5,B-046,64 GB,example-7
+DR-47,"Travel drive, grey",68.10,1,GT-047,1 TB,example-8

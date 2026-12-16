@@ -1,0 +1,11 @@
+sku,store_view_code,attribute_set_code,product_type,product_websites,name,description,price,base_image,additional_attributes,qty
+000037,,Default,simple,base,"Travel drive, blue","Storage device, 1 TB",649.5000,/d/r/000037.jpg,"mpn=0037-B,capacity=1 TB",11.0000
+000037,fr,Default,simple,base,Stockage 1 TB,,,,,
+DR-41,,Default,simple,base,Thẻ nhớ SD,"Storage device, 64 GB",15.5000,/d/r/dr-41.jpg,"mpn=00041,capacity=64 GB",1.0000
+DR-42,,Default,simple,base,Camera card,"Storage device, 128 GB",27.5000,/d/r/dr-42.jpg,"mpn=0042-B,capacity=128 GB",4.0000
+DR-43,,Default,simple,base,USB-C flash drive,"Storage device, 32 GB",12.0000,/d/r/dr-43.jpg,"mpn=043-01,capacity=64 GB",8.0000
+DR-44,,Default,simple,base,Pocket drive,,49.2500,/d/r/dr-44.jpg,"mpn=P-044,capacity=500 GB",2.0000
+DR-45,,Default,simple,base,Mini SSD,"Storage device, 2 TB",125.0000,no_selection,"mpn=A-045,capacity=2 TB",3.0000
+DR-45,fr,Default,simple,base,Stockage 2 TB,,,,,
+DR-46,,Default,simple,base,"Card ""Pro"", red","Storage device, 64 GB",19.9000,/d/r/dr-46.jpg,"mpn=B-046,capacity=64 GB",5.0000
+DR-47,,Default,simple,base,"Travel drive, grey","Storage device, 1 TB",68.1000,/d/r/dr-47.jpg,"mpn=GT-047,capacity=1 TB",1.0000

@@ -213,3 +213,41 @@ test('a single source currency error produces only one finding and keeps the oth
   assert.deepEqual(result.checked[0].findings.map(q=>q.kind),['currencyUnit']);
   assert.equal(result.audit[0].kind,'checkCurrency');
 });
+
+const fixture = name => fs.readFileSync(path.join(__dirname, 'examples', 'magento2', name + '.csv'), 'utf8');
+test('Magento 2 example detects six independent issues and ignores translated rows', () => {
+ const src = fixture('supplier'), shop = fixture('products-before');
+ const result = c.inspect(src, shop);
+ assert.deepEqual([result.supplier, result.store, result.skipped], [8,8,2]);
+ assert.deepEqual(result.checked.flatMap(r => r.findings.map(f => [r.sku,f.kind,f.field])), [
+  ['000037','difference','price'], ['DR-41','difference','qty'],
+  ['DR-42','difference','mpn'], ['DR-43','difference','capacity'],
+  ['DR-44','blank','description'], ['DR-45','blank','base_image']
+ ]);
+ const report = c.parse(c.report(result)).rows.map(x => x.fields);
+ assert.equal(report[0].sku,'000037');
+ assert.equal(report[1].supplier_value,'11');
+ assert.equal(report[1].store_value,'1.0000');
+ assert.equal(report[2].supplier_value,'0042-A');
+ assert.equal(report.filter(x => x.finding === 'pass').length,2);
+});
+test('reviewed default rows stay clean regardless of file and column order', () => {
+ const changeOrder = txt => {
+  const {header,rows} = c.parse(txt);
+  header.reverse();
+  return c.csv([header,...rows.reverse().map(({fields}) => header.map(k => fields[k]))]);
+ };
+ const src=fixture('supplier'),shop=fixture('products-after');
+ for(const a of [src,changeOrder(src)]) for(const b of [shop,changeOrder(shop)]){
+  const result=c.inspect(a,b);
+  assert.equal(result.skipped,2);
+  assert.equal(result.checked.length,8);
+  assert.deepEqual(result.checked.flatMap(r=>r.findings),[]);
+ }
+});
+test('an export without base_image cannot establish whether an image is missing', () => {
+ const {header,rows}=c.parse(fixture('products-after'));
+ const fields=header.filter(k=>k!=='base_image');
+ const thin=c.csv([fields,...rows.map(({fields:r})=>fields.map(k=>r[k]))]);
+ assert.deepEqual(codes(fixture('supplier'),thin),Array(8).fill('omitted:base_image'));
+});
