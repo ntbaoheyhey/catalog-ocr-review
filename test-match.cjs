@@ -251,3 +251,31 @@ test('an export without base_image cannot establish whether an image is missing'
  const thin=c.csv([fields,...rows.map(({fields:r})=>fields.map(k=>r[k]))]);
  assert.deepEqual(codes(fixture('supplier'),thin),Array(8).fill('omitted:base_image'));
 });
+
+const home = fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+const plan = Function(home.split('<script id="pagePlan">')[1].split('</script>')[0]+'\nreturn pagePlan;')();
+test('page counts agree with the two fictional catalog examples',()=>{
+ assert.deepEqual(plan(['12','12'],3),{total:24,within:true,flag:'--page-rows A=12 B=12'});
+ assert.deepEqual(plan(['11','9','5'],3),{total:25,within:true,flag:'--page-rows A=11 B=9 C=5'});
+});
+test('rows and categories have independent limits, including 26 distinct pages',()=>{
+ assert.equal(plan(['25'],1).within,true);
+ assert.equal(plan(['26'],1).within,false);
+ assert.equal(plan(['25'],4).within,false);
+ assert.equal(plan(Array(26).fill('1'),1).within,false);
+ assert.ok(plan(Array(26).fill('999999999'),3).flag.endsWith('Z=999999999'));
+ assert.equal(plan(Array(26).fill('999999999'),3).total,25999999974);
+});
+test('reject partial counts and invalid identifiers before preparing a flag',()=>{
+ for(const s of [null,true,{},24,'','0','03','-1','1.1','1,5','1e1',' 3','1\n','1;id','1|cat','--out','１２','٢','1234567890'])
+   assert.equal(plan(['2',s],2),null);
+ for(const labels of [0,1.5,'1',null,NaN,5])assert.equal(plan(['3'],labels),null);
+ for(const invalid of [null,[],{},Array(27).fill('1'),new Array(1)])assert.equal(plan(invalid,3),null);
+});
+test('the public question opens a fixed blank template and never uses an entered value',()=>{
+ const tag=home.match(/<a class="planLink"[^>]*>/g);
+ assert.equal(tag.length,1);
+ assert.ok(tag[0].includes('href="https://github.com/ntbaoheyhey/catalog-ocr-review/issues/new?template=layout.yml"'));
+ assert.ok(tag[0].includes('rel="noreferrer"'));
+ assert.equal(home.includes('<form'),false);
+});
